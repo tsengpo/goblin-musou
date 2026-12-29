@@ -175,7 +175,7 @@ h2.section{font-size:1.72em;margin:0 0 .5em;color:#ffe4a8;letter-spacing:.18em}
 #sup button.locked .avatarWrap img{filter:grayscale(1) brightness(.55)}
 #sup button.locked .lockBadge{display:grid}
 #sup button small{position:relative;z-index:2}
-.chestGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:10px 0}
+.chestSeries{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 2px;border-bottom:1px solid #cb904666;padding-bottom:2px}.chestSeries small{opacity:.85}.chestGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:10px 0}
 .chestCell{border:2px solid #8a8a8a;border-radius:10px;padding:8px 4px;text-align:center;background:rgba(0,0,0,.25)}
 .chestCell .ic{font-size:30px;line-height:1.2}
 .chestCell b{display:block;font-size:13px}
@@ -400,7 +400,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:.7em;pa
  <section id="conversation" hidden role="dialog" aria-label="與米菈交談">
   <div id="portrait"><div id="figure"><img id="face" alt="米菈" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img id="apron" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div></div>
   <div id="speech">
-   <b>米菈</b>
+   <b>米菈</b> <span id="miraLove" style="color:#ff8fab"></span>
    <button id="dialogue"><span id="talk"></span></button>
    <div class="row"><button id="later">稍後再來</button><button id="next" class="metal red"></button></div>
   </div>
@@ -479,6 +479,7 @@ function plate(c,i){let [r,e]=pen(c),d='#451e1a',a='#d67224',w='#fff2bf',g='#75a
  r(23,10,10,4,d);r(24,10,9,3,w);e(32,8,3,3,d);e(34,12,3,3,d);e(32,8,2,2,w);e(34,12,2,2,w);
  e(15,16,12,9,d);e(16,15,11,8,'#992e1b');e(17,13,10,6,'#e65423');e(16,11,8,4,'#ff9542');e(14,10,6,2,'#ffdb77');for(let x of [10,15,20])for(let j=0;j<4;j++)r(x+j,10+j*2,2,3,'#ac3216')}
  if(i===1){e(19,17,15,10,d);e(19,17,14,9,'#bf643c');r(6,17,25,4,'#ffb94e');e(19,15,16,7,d);e(19,14,15,6,w);e(19,14,13,5,a);for(let j=0;j<21;j++)r(10+rand()*17,10+rand()*8,4,3,pick([g,'#ec4c15','#80391c','#ffdf6f']));for(let x of [12,19,25])for(let j=0;j<7;j++)r(x+Math.sin(j*.8)*2,j+1,2,2,'#ffe7be99')}
+ if(i===3){e(19,23,18,7,d);e(19,22,17,6,'#b37249');e(19,21,17,5,w);e(15,16,7,6,'#e6456b');e(23,16,7,6,'#e6456b');r(15,17,9,6,'#e6456b');e(19,24,3,3,'#ff8fab');for(let x of [10,19,28])e(x,12,2,2,'#ffd94d')}
  if(i===2){e(26,17,10,9,d);e(26,17,9,8,'#e7ac59');e(26,17,6,5,d);r(6,5,22,25,d);r(8,6,18,22,a);for(let x of [9,14,20]){r(x,9,2,17,'#ffe65d');r(x+2,10,2,17,'#ffab1f')}r(7,25,20,3,'#ffdf87');for(let j=0;j<6;j++){e(8+j*3.5,7-j%2*2,4,4,'#daae59');e(8+j*3.5,6-j%2*2,4,4,w)}r(10,8,4,8,w)}
 }
 function landscape(c,k){
@@ -566,13 +567,13 @@ function renderBoard(){
 }
 function updateTargets(){renderBoard()}
 let quests=[];
-const foods=[['炭烤獸肉','攻擊 +25%'],['田園燉湯','體力 +40%'],['蜂蜜麥酒','無雙 +100%']],items=['油罐','辣椒粉','煙霧彈'],weapons=['短劍','長槍','戰斧','棍棒'];
+const foods=[['炭烤獸肉','攻擊 +25%'],['田園燉湯','體力 +40%'],['蜂蜜麥酒','無雙 +100%'],['米菈特製料理','攻擊 +15%・體力 +20%・無雙 60']],MEAL_PRICES=[150,180,220,800],items=['油罐','辣椒粉','煙霧彈'],weapons=['短劍','長槍','戰斧','棍棒'];
 let choice=0,meal=0,music=true,sfxOn=true,mode='cover',paused=false,B,cut,toastTimer;
 const LEADERBOARD_API='https://api.npoint.io/1d73e8e222793b379aa2';
 const data={rotation:0,money:150,total:0,bestKO:0,nickname:'',title:'見習獵人',bag:[2,2,2],up:[0,0,0],blade:180,endless:[]},key='vision-musou-1';
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 if(!Array.isArray(data.endless))data.endless=[];
-data.recruited=data.recruited||{};data.chest=data.chest||{};data.carry=data.carry||{};data.doneTypes=data.doneTypes||{};for(const k in data.doneTypes)if(typeof data.doneTypes[k]!=='number')data.doneTypes[k]=data.doneTypes[k]?1:0;data.dwarfMeals=Math.max(0,Math.floor(data.dwarfMeals||(data.dwarfMeal?1:0)));data.dwarfMeal=data.dwarfMeals>0;data.bossKills=Math.max(0,Math.floor(data.bossKills||0));
+data.recruited=data.recruited||{};data.chest=data.chest||{};data.carry=data.carry||{};data.potion=Math.max(0,Math.floor(data.potion||0));data.stone=Math.max(0,Math.floor(data.stone||0));data.decor=Math.max(0,Math.floor(data.decor||0));data.miraLove=Math.max(0,Math.floor(data.miraLove||0));data.miraTalkDay=data.miraTalkDay||'';data.doneTypes=data.doneTypes||{};for(const k in data.doneTypes)if(typeof data.doneTypes[k]!=='number')data.doneTypes[k]=data.doneTypes[k]?1:0;data.dwarfMeals=Math.max(0,Math.floor(data.dwarfMeals||(data.dwarfMeal?1:0)));data.dwarfMeal=data.dwarfMeals>0;data.bossKills=Math.max(0,Math.floor(data.bossKills||0));
 function save(){
  data.title=['見習獵人','村莊守衛','百戰傭兵','無雙獵人','討伐傳奇'][[100,500,1000,5000].filter(x=>data.total>=x).length];
  try{localStorage.setItem(key,JSON.stringify(data))}catch{toast('此瀏覽器無法存檔，進度僅保留至關閉')}
@@ -607,38 +608,85 @@ const RECRUITS=[
 ];
 const isRecruited=i=>!!data.recruited[RECRUITS[i].id];
 const RARITY=['普通','稀有','史詩','傳說'];
+const TREASURE_SERIES=[
+ {id:'gem',name:'💎 寶石',bonus:'atk',amt:0.04,desc:'攻擊 +4%'},
+ {id:'coin',name:'🪙 古幣',bonus:'pay',amt:0.05,desc:'賞金 +5%'},
+ {id:'relic',name:'🏺 遺物',bonus:'mp',amt:0.06,desc:'無雙充能 +6%'},
+ {id:'blade',name:'🗡️ 武器碎片',bonus:'cd',amt:0.05,desc:'支援冷卻 -5%'},
+ {id:'herb',name:'🌿 藥材',bonus:'hp',amt:0.05,desc:'體力上限 +5%'},
+ {id:'goblin',name:'🦷 哥布林戰利品',bonus:'spd',amt:0.03,desc:'移速 +3%'},
+ {id:'holy',name:'✝️ 聖物',bonus:'hp',amt:0.04,desc:'體力上限 +4%'},
+ {id:'dragon',name:'🐉 龍素材',bonus:'atk',amt:0.05,desc:'攻擊 +5%'}
+];
 const TREASURES=[
- {id:'copper_coin',name:'銅古幣',icon:'🪙',rar:0,bonus:'pay',amt:.02,desc:'賞金 +2%'},
- {id:'rough_gem',name:'粗糙寶石',icon:'💎',rar:0,bonus:'atk',amt:.02,desc:'攻擊 +2%'},
- {id:'broken_charm',name:'破損護符',icon:'🧿',rar:0,bonus:'mp',amt:.03,desc:'無雙充能 +3%'},
- {id:'gold_tooth',name:'哥布林金牙',icon:'🦷',rar:0,bonus:'pay',amt:.02,desc:'賞金 +2%'},
- {id:'silver_coin',name:'銀古幣',icon:'🥈',rar:1,bonus:'pay',amt:.03,desc:'賞金 +3%'},
- {id:'sapphire',name:'藍寶石',icon:'🔷',rar:1,bonus:'atk',amt:.03,desc:'攻擊 +3%'},
- {id:'blade_shard',name:'武器碎片',icon:'🗡️',rar:1,bonus:'atk',amt:.03,desc:'攻擊 +3%'},
- {id:'holy_water',name:'聖水瓶',icon:'🧪',rar:1,bonus:'hp',amt:.03,desc:'體力上限 +3%'},
- {id:'pepper_king',name:'辣椒王',icon:'🌶️',rar:1,bonus:'spd',amt:.02,desc:'移速 +2%'},
- {id:'ruby',name:'紅寶石',icon:'♦️',rar:2,bonus:'atk',amt:.05,desc:'攻擊 +5%'},
- {id:'ancient_relic',name:'古代遺物',icon:'🏺',rar:2,bonus:'pay',amt:.05,desc:'賞金 +5%'},
- {id:'dragon_fang',name:'龍牙',icon:'🦴',rar:2,bonus:'atk',amt:.05,desc:'攻擊 +5%'},
- {id:'elf_arrow',name:'精靈箭簇',icon:'🏹',rar:2,bonus:'cd',amt:.05,desc:'支援冷卻 -5%'},
- {id:'priest_charm',name:'女神官護符',icon:'✝️',rar:2,bonus:'hp',amt:.05,desc:'體力上限 +5%'},
- {id:'crown_gem',name:'王冠寶石',icon:'👑',rar:3,bonus:'atk',amt:.06,desc:'攻擊 +6%'},
- {id:'king_heart',name:'哥布林王之心',icon:'❤️',rar:3,bonus:'mp',amt:.10,desc:'無雙充能 +10%'},
- {id:'legend_blade',name:'傳說劍碎片',icon:'⚔️',rar:3,bonus:'atk',amt:.08,desc:'攻擊 +8%'},
- {id:'mira_pin',name:'米菈的髮夾',icon:'🎀',rar:3,bonus:'pay',amt:.08,desc:'賞金 +8%'}
+ {id:'rough_gem',name:'粗糙寶石',icon:'💎',rar:0,series:'gem',bonus:'atk',amt:0.01,desc:'攻擊 +1%'},
+ {id:'quartz',name:'白水晶',icon:'🔮',rar:0,series:'gem',bonus:'mp',amt:0.01,desc:'無雙充能 +1%'},
+ {id:'sapphire',name:'藍寶石',icon:'🔷',rar:1,series:'gem',bonus:'atk',amt:0.015,desc:'攻擊 +1.5%'},
+ {id:'emerald',name:'祖母綠',icon:'🟢',rar:1,series:'gem',bonus:'hp',amt:0.015,desc:'體力上限 +1.5%'},
+ {id:'ruby',name:'紅寶石',icon:'♦️',rar:2,series:'gem',bonus:'atk',amt:0.03,desc:'攻擊 +3%'},
+ {id:'crown_gem',name:'王冠寶石',icon:'👑',rar:3,series:'gem',bonus:'atk',amt:0.05,desc:'攻擊 +5%'},
+ {id:'copper_coin',name:'銅古幣',icon:'🪙',rar:0,series:'coin',bonus:'pay',amt:0.01,desc:'賞金 +1%'},
+ {id:'rusty_token',name:'鏽鐵代幣',icon:'🟤',rar:0,series:'coin',bonus:'pay',amt:0.01,desc:'賞金 +1%'},
+ {id:'silver_coin',name:'銀古幣',icon:'🥈',rar:1,series:'coin',bonus:'pay',amt:0.015,desc:'賞金 +1.5%'},
+ {id:'gold_coin',name:'金古幣',icon:'🥇',rar:1,series:'coin',bonus:'pay',amt:0.02,desc:'賞金 +2%'},
+ {id:'platinum_coin',name:'白金古幣',icon:'⚪',rar:2,series:'coin',bonus:'pay',amt:0.03,desc:'賞金 +3%'},
+ {id:'dragon_coin',name:'龍紋金幣',icon:'🐲',rar:3,series:'coin',bonus:'pay',amt:0.05,desc:'賞金 +5%'},
+ {id:'broken_charm',name:'破損護符',icon:'🧿',rar:0,series:'relic',bonus:'mp',amt:0.015,desc:'無雙充能 +1.5%'},
+ {id:'clay_tablet',name:'泥版文書',icon:'🧱',rar:0,series:'relic',bonus:'mp',amt:0.01,desc:'無雙充能 +1%'},
+ {id:'bronze_mirror',name:'青銅鏡',icon:'🪞',rar:1,series:'relic',bonus:'mp',amt:0.02,desc:'無雙充能 +2%'},
+ {id:'jade_seal',name:'玉璽碎片',icon:'🟩',rar:1,series:'relic',bonus:'pay',amt:0.015,desc:'賞金 +1.5%'},
+ {id:'ancient_relic',name:'古代遺物',icon:'🏺',rar:2,series:'relic',bonus:'pay',amt:0.03,desc:'賞金 +3%'},
+ {id:'mira_pin',name:'米菈的髮夾',icon:'🎀',rar:3,series:'relic',bonus:'pay',amt:0.05,desc:'賞金 +5%'},
+ {id:'rusty_nail',name:'鏽釘',icon:'📌',rar:0,series:'blade',bonus:'atk',amt:0.01,desc:'攻擊 +1%'},
+ {id:'whetstone',name:'磨刀石',icon:'🪨',rar:0,series:'blade',bonus:'atk',amt:0.01,desc:'攻擊 +1%'},
+ {id:'blade_shard',name:'武器碎片',icon:'🗡️',rar:1,series:'blade',bonus:'atk',amt:0.015,desc:'攻擊 +1.5%'},
+ {id:'dwarf_rivet',name:'矮人鉚釘',icon:'🔩',rar:1,series:'blade',bonus:'cd',amt:0.02,desc:'支援冷卻 -2%'},
+ {id:'elf_arrow',name:'精靈箭簇',icon:'🏹',rar:2,series:'blade',bonus:'cd',amt:0.03,desc:'支援冷卻 -3%'},
+ {id:'legend_blade',name:'傳說劍碎片',icon:'⚔️',rar:3,series:'blade',bonus:'atk',amt:0.05,desc:'攻擊 +5%'},
+ {id:'dried_mushroom',name:'乾菇',icon:'🍄',rar:0,series:'herb',bonus:'hp',amt:0.01,desc:'體力上限 +1%'},
+ {id:'bitter_root',name:'苦根',icon:'🫚',rar:0,series:'herb',bonus:'hp',amt:0.01,desc:'體力上限 +1%'},
+ {id:'pepper_king',name:'辣椒王',icon:'🌶️',rar:1,series:'herb',bonus:'spd',amt:0.015,desc:'移速 +1.5%'},
+ {id:'moon_herb',name:'月光草',icon:'🌙',rar:1,series:'herb',bonus:'mp',amt:0.02,desc:'無雙充能 +2%'},
+ {id:'mandrake',name:'曼德拉草',icon:'🌱',rar:2,series:'herb',bonus:'hp',amt:0.03,desc:'體力上限 +3%'},
+ {id:'world_sprout',name:'世界樹嫩芽',icon:'🌳',rar:3,series:'herb',bonus:'hp',amt:0.05,desc:'體力上限 +5%'},
+ {id:'gold_tooth',name:'哥布林金牙',icon:'🦷',rar:0,series:'goblin',bonus:'pay',amt:0.01,desc:'賞金 +1%'},
+ {id:'goblin_ear',name:'哥布林耳',icon:'👂',rar:0,series:'goblin',bonus:'spd',amt:0.01,desc:'移速 +1%'},
+ {id:'shaman_bone',name:'薩滿骨飾',icon:'🦴',rar:1,series:'goblin',bonus:'mp',amt:0.02,desc:'無雙充能 +2%'},
+ {id:'wolf_fang',name:'座狼獠牙',icon:'🐺',rar:1,series:'goblin',bonus:'spd',amt:0.015,desc:'移速 +1.5%'},
+ {id:'hobgoblin_horn',name:'巨漢斷角',icon:'📯',rar:2,series:'goblin',bonus:'atk',amt:0.03,desc:'攻擊 +3%'},
+ {id:'king_heart',name:'哥布林王之心',icon:'❤️',rar:3,series:'goblin',bonus:'mp',amt:0.06,desc:'無雙充能 +6%'},
+ {id:'candle_stub',name:'聖燭殘段',icon:'🕯️',rar:0,series:'holy',bonus:'hp',amt:0.01,desc:'體力上限 +1%'},
+ {id:'prayer_beads',name:'祈禱念珠',icon:'📿',rar:0,series:'holy',bonus:'mp',amt:0.01,desc:'無雙充能 +1%'},
+ {id:'holy_water',name:'聖水瓶',icon:'🧪',rar:1,series:'holy',bonus:'hp',amt:0.02,desc:'體力上限 +2%'},
+ {id:'silver_cross',name:'銀十字',icon:'✚',rar:1,series:'holy',bonus:'hp',amt:0.015,desc:'體力上限 +1.5%'},
+ {id:'priest_charm',name:'女神官護符',icon:'✝️',rar:2,series:'holy',bonus:'hp',amt:0.03,desc:'體力上限 +3%'},
+ {id:'goddess_tear',name:'女神之淚',icon:'💧',rar:3,series:'holy',bonus:'hp',amt:0.05,desc:'體力上限 +5%'},
+ {id:'dragon_scale',name:'龍鱗碎片',icon:'🐉',rar:0,series:'dragon',bonus:'hp',amt:0.01,desc:'體力上限 +1%'},
+ {id:'dragon_horn',name:'龍角碎片',icon:'🦄',rar:0,series:'dragon',bonus:'atk',amt:0.01,desc:'攻擊 +1%'},
+ {id:'dragon_claw',name:'龍爪',icon:'🐾',rar:1,series:'dragon',bonus:'atk',amt:0.02,desc:'攻擊 +2%'},
+ {id:'dragon_blood',name:'龍血瓶',icon:'🩸',rar:1,series:'dragon',bonus:'hp',amt:0.02,desc:'體力上限 +2%'},
+ {id:'dragon_fang',name:'龍牙',icon:'🦷',rar:2,series:'dragon',bonus:'atk',amt:0.03,desc:'攻擊 +3%'},
+ {id:'dragon_heart',name:'龍之心臟',icon:'🫀',rar:3,series:'dragon',bonus:'atk',amt:0.05,desc:'攻擊 +5%'}
 ];
 let _chestBonus=null;
 function chestBonus(){
  if(_chestBonus)return _chestBonus;
  const b={atk:0,spd:0,pay:0,mp:0,hp:0,cd:0};
  for(const t of TREASURES)if(data.chest[t.id]>0)b[t.bonus]+=t.amt;
+ for(const sr of TREASURE_SERIES)
+  if(TREASURES.filter(t=>t.series===sr.id).every(t=>data.chest[t.id]>0))b[sr.bonus]+=sr.amt;
  return _chestBonus=b;
+}
+function seriesProgress(sid){
+ const items=TREASURES.filter(t=>t.series===sid);
+ return {have:items.filter(t=>data.chest[t.id]>0).length,total:items.length};
 }
 function rollTreasure(q){
  let rar=-1;const r=rand();
- if(q===B.boss||q.k>=7)rar=r<.3?3:2;                       // boss: epic/legendary guaranteed
- else if(q.k>=3)rar=r<.015?2:r<.12?1:-1;                  // elites
- else rar=r<.0015?2:r<.012?1:r<.045?0:-1;                 // normal goblins
+ const waveMul=B.endless?1+Math.min(1,Math.max(0,(B.wave||1)-5)*.05):1; // endless: +5%/wave past 5, cap x2
+ if(q===B.boss||q.k>=7)rar=r<.25?3:r<.85?2:-1;            // boss: 25% legendary / 60% epic / 15% none
+ else if(q.k>=3)rar=r<.001*waveMul?3:r<.01*waveMul?2:r<.05*waveMul?1:-1;   // elites 5%
+ else rar=r<.0002*waveMul?2:r<.002*waveMul?1:r<.012*waveMul?0:-1;          // normal goblins 1.2%
  if(rar<0)return;
  const pool=TREASURES.filter(t=>t.rar===rar);
  const t=pool[Math.floor(rand()*pool.length)];
@@ -653,6 +701,47 @@ function lootSummary(loot){
 function bankLoot(loot){
  if(!loot)return;
  for(const id of loot)data.carry[id]=(data.carry[id]||0)+1;
+}
+
+// ---- Mira affection ----
+const MIRA_LEVELS=[['陌生',0],['熟客',30],['信賴',80],['心動',160],['摯愛',300]];
+function miraLevel(){let lv=0;MIRA_LEVELS.forEach(([,need],i)=>{if(data.miraLove>=need)lv=i});return lv}
+function miraHearts(){
+ const lv=miraLevel(),next=MIRA_LEVELS[lv+1];
+ return '♥'.repeat(lv+1)+'♡'.repeat(4-lv)+' '+MIRA_LEVELS[lv][0]
+  +(next?'（'+data.miraLove+' / '+next[1]+'）':'（MAX）')
+  +(lv>=4?'・專屬稱號「米菈的摯愛」':'');
+}
+function addMiraLove(n,why){
+ const before=miraLevel();data.miraLove+=n;const after=miraLevel();save();
+ toast('米菈好感 +'+n+(why?'（'+why+'）':'')+'　'+miraHearts());
+ if(after>before){sfx('levelup',.8);toast('米菈好感提升為「'+MIRA_LEVELS[after][0]+'」！'
+  +(after===2?'解鎖米菈特製料理':after===3?'消單賞金 +5%':after===4?'消單賞金 +10%・專屬稱號':''))}
+ const el=document.getElementById('miraLove');if(el)el.textContent=miraHearts();
+}
+function payBonus(){return chestBonus().pay+(data.decor||0)*.02+(miraLevel()>=4?.10:miraLevel()>=3?.05:0)}
+function giftMira(){
+ const owned=TREASURES.filter(t=>data.chest[t.id]>0);
+ if(!owned.length){toast('收藏裡還沒有寶物，先去討伐帶回來吧');return}
+ const gain=[2,5,12,30];
+ modal('送米菈一件寶物','<p>從收藏挑一件送給米菈（稀有度越高，好感加越多）。目前好感：'+miraHearts()+'</p>'
+  +owned.map(t=>'<button class="buy row gift" data-id="'+t.id+'"><div><b>'+t.icon+' '+t.name+'</b>　× '+data.chest[t.id]
+   +'<small>【'+RARITY[t.rar]+'】'+t.desc+'　送出後收藏減少一件</small></div><span>好感 +'+gain[t.rar]+'</span></button>').join(''),
+  [['返回寶箱',openChest],['關閉',closePanel]]);
+ document.querySelectorAll('.gift').forEach(el=>el.onclick=()=>{
+  const t=TREASURES.find(x=>x.id===el.dataset.id);
+  data.chest[t.id]--;_chestBonus=null;save();
+  sfx('coin2',.7);sfxLater('levelup',.45,1,300);
+  const face=t.rar>=2?'laugh':t.rar===1?'tease':'smile';
+  const line=t.rar>=3?'這、這麼貴重的東西……真的要給我？那我就……好好收下了，謝謝你。'
+   :t.rar===2?'哇，好漂亮！你討伐時還惦記著我呀？'
+   :t.rar===1?'給我的？哼，算你有心，今晚麥酒算我的。'
+   :'謝謝你，雖然是小東西，我會好好收著的。';
+  addMiraLove(gain[t.rar],'送禮');
+  modal('米菈收到禮物','<img src="'+expressions[face].src+'" alt="" style="width:100%;max-height:34dvh;object-fit:cover;object-position:50% 25%;border-radius:10px">'
+   +'<p>「'+line+'」</p><small>'+t.icon+' '+t.name+'　好感：'+miraHearts()+'</small>',
+   [['返回寶箱',openChest],['關閉',closePanel]]);
+ });
 }
 function talkRecruit(i){
  const R=RECRUITS[i],joined=isRecruited(i);
@@ -692,26 +781,34 @@ function openChest(){
  const carryIds=Object.keys(data.carry).filter(id=>data.carry[id]>0);
  const b=chestBonus();
  const pct=v=>Math.round(v*100)+'%';
- const cells=TREASURES.map(t=>{
-  const n=data.chest[t.id]||0;
-  return '<div class="chestCell rar'+t.rar+(n?'':' unowned')+'"><div class="ic">'+(n?t.icon:'❔')+'</div><b>'+(n?t.name:'？？？')+'</b><small>【'+RARITY[t.rar]+'】'+t.desc+'</small><small>'+(n?'持有 ×'+n:'未收藏')+'</small></div>';
- }).join('');
+ const owned=TREASURES.filter(t=>data.chest[t.id]>0).length;
+ const cells=TREASURE_SERIES.map(sr=>{
+   const pr=seriesProgress(sr.id),done=pr.have>=pr.total;
+   const head='<div class="chestSeries"><b>'+sr.name+'</b><small>'+pr.have+' / '+pr.total
+     +'　集滿套裝：'+sr.desc+(done?'　✔ 已生效':'')+'</small></div>';
+   const grid='<div class="chestGrid">'+TREASURES.filter(t=>t.series===sr.id).map(t=>{
+     const n=data.chest[t.id]||0;
+    return '<div class="chestCell rar'+t.rar+(n?'':' unowned')+'"><div class="ic">'+(n?t.icon:'❔')+'</div><b>'+(n?t.name:'？？？')+'</b><small>【'+RARITY[t.rar]+'】'+t.desc+'</small><small>'+(n?'持有 ×'+n:'未收藏')+'</small></div>';
+    }).join('')+'</div>';
+   return head+grid;
+  }).join('');
  const btns=[];
  if(carryIds.length)btns.push(['存入寶箱（'+carryIds.reduce((a,id)=>a+data.carry[id],0)+' 件）',()=>{
    for(const id of carryIds){data.chest[id]=(data.chest[id]||0)+data.carry[id];data.carry[id]=0}
    _chestBonus=null;save();sfx('coin2',.8);sfxLater('levelup',.5,1,350);openChest();
  }]);
+ btns.push(['送米菈一件寶物',giftMira]);
  btns.push(['關閉',closePanel]);
  modal('寶箱收藏',
-  (carryIds.length?'<p>待存入：'+lootSummary(carryIds.flatMap(id=>Array(data.carry[id]).fill(id)))+'</p>':'<p>戰鬥中打倒哥布林有機會掉落寶物，Boss 必掉高稀有寶物。帶回來存進寶箱收藏吧！</p>')
-  +'<small>收藏加成（每種首件生效）：攻擊 +'+pct(b.atk)+'　移速 +'+pct(b.spd)+'　賞金 +'+pct(b.pay)+'　無雙充能 +'+pct(b.mp)+'　體力 +'+pct(b.hp)+'　支援冷卻 -'+pct(b.cd)+'</small>'
-  +'<div class="chestGrid">'+cells+'</div>',btns);
+  (carryIds.length?'<p>待存入：'+lootSummary(carryIds.flatMap(id=>Array(data.carry[id]).fill(id)))+'</p>':'<p>戰鬥中打倒哥布林有機會掉落寶物，Boss 有機會掉落史詩／傳說寶物。帶回來存進寶箱收藏吧！</p>')
+  +'<small>收藏進度 '+owned+' / '+TREASURES.length+' 種。收藏加成（每種首件生效，系列集滿另有套裝加成）：攻擊 +'+pct(b.atk)+'　移速 +'+pct(b.spd)+'　賞金 +'+pct(b.pay)+'　無雙充能 +'+pct(b.mp)+'　體力 +'+pct(b.hp)+'　支援冷卻 -'+pct(b.cd)+'</small>'
+  +cells,btns);
 }
 
 ensureBoard();quests=data.board;
 choice=data.job?.index??0;meal=data.meal??0;save();
 renderBoard();
-for(let i=0;i<3;i++){
+for(let i=0;i<foods.length;i++){
  let m=document.createElement('button');
  m.className='meal';m.innerHTML='<canvas class="pixel" width="38" height="32"></canvas><span><b>'+foods[i][0]+'</b><small>'+foods[i][1]+'</small></span>';plate(m.firstChild.getContext('2d'),i);$('meals').append(m);
 }
@@ -879,13 +976,31 @@ async function leaderboard(tab='endless'){
  }
 }
 function shop(){
- const prices=[30,35,30,...data.up.map((x,i)=>(i===2?180:120)*(x+1))],names=[...items,'攻擊升級','體力升級','支援強化'],desc=['點燃一片區域，哥布林王怕火','近身致盲，能讓哥布林冠軍破防倒地','煙幕護身，無敵 6 秒','永久提高攻擊 12%','永久增加體力 25','支援冷卻縮短 8%，威力提升 10%'];
+ const DECOR_PRICES=[1000,2000,3500,5500,8000];
+ const rows=[
+  ...items.map((n,i)=>({name:n,count:'× '+data.bag[i],price:[90,105,90][i],
+   desc:['點燃一片區域，哥布林王怕火','近身致盲，能讓哥布林冠軍破防倒地','煙幕護身，無敵 6 秒'][i],
+   done:data.bag[i]>=99,buy:()=>data.bag[i]++})),
+  {name:'高級藥水',count:'× '+data.potion,price:450,desc:'體力低於 30% 時自動回復一半體力',done:data.potion>=99,buy:()=>data.potion++},
+  ...['攻擊升級','體力升級','支援強化'].map((n,i)=>({name:n,count:data.up[i]+' / 5',
+   price:(i===2?540:360)*(data.up[i]+1),
+   desc:['永久提高攻擊 12%','永久增加體力 25','支援冷卻縮短 8%，威力提升 10%'][i],
+   done:data.up[i]>=5,buy:()=>data.up[i]++})),
+  {name:'強化石',count:data.stone+' / 10',price:600*(data.stone+1),
+   desc:'鑲嵌短劍，永久攻擊 +2%（可疊加）',done:data.stone>=10,buy:()=>data.stone++},
+  {name:'旅店裝潢升級',count:data.decor+' / 5',
+   price:DECOR_PRICES[Math.min(data.decor,4)],
+   desc:'裝潢越豪華，消單賞金 +2%（每級）',done:data.decor>=5,buy:()=>data.decor++}
+ ];
  let y=$('panel').scrollTop;
- modal('旅店商店','<div class="row">持有賞金<span class="coin">'+gold+data.money+'</span></div>'+names.map((n,i)=>{
- let done=i>=3?data.up[i-3]>=5:data.bag[i]>=99;
- return '<button class="buy row" '+(done||prices[i]>data.money?'disabled':'')+'><div><b>'+n+'</b>　'+(i<3?'× '+data.bag[i]:data.up[i-3]+' / 5')+'<small>'+desc[i]+'</small></div><span class="coin">'+(done?'已滿':gold+prices[i])+'</span></button>'
- }).join(''),[['返回旅店',closePanel]]);
- document.querySelectorAll('.buy').forEach((el,i)=>el.onclick=()=>{sfx('coin_buy',.7);data.money-=prices[i];if(i<3)data.bag[i]++;else data.up[i-3]++;save();shop()});$('panel').scrollTop=y
+ modal('旅店商店','<div class="row">持有賞金<span class="coin">'+gold+data.money+'</span></div>'
+  +rows.map(r=>'<button class="buy row" '+(r.done||r.price>data.money?'disabled':'')+'><div><b>'+r.name+'</b>　'+r.count
+   +'<small>'+r.desc+'</small></div><span class="coin">'+(r.done?'已滿':gold+r.price)+'</span></button>').join(''),
+  [['返回旅店',closePanel]]);
+ document.querySelectorAll('.buy').forEach((el,i)=>el.onclick=()=>{
+  const r=rows[i];if(r.done||data.money<r.price)return;
+  sfx('coin_buy',.7);data.money-=r.price;r.buy();save();shop()});
+ $('panel').scrollTop=y
 }
 function help(){
  modal(paused?'暫停討伐':'討伐手冊',(paused?'':'<p>在旅店用搖桿、WASD 或方向鍵走動，靠近後按互動鍵或 E。左上方接委託，左下角點餐。找米菈確認出發，回店後再找她消單領賞。對話可按 E、Enter 或空白鍵繼續。</p>')+'<p>跟著金箭頭走，依委託目標行動：討伐、占點、營救、護送、摧毀巢穴、限時獵殺、守衛村莊。占點任務三個據點依序開放，相隔 3 分鐘。每波清完可喘息 5 秒並結束進行中的突發任務後迎戰首領。討伐成功消單後，目標和戰場都會輪替。</p><p>左搖桿或 WASD 移動，連按 J 三次使出橫掃、回斬、縱劈。揮刀中可預按下一段，按空白鍵或點翻滾閃避。長按攻擊蓄力、放開重擊，蓄滿時會抓小兵投擲。L 發動無雙：15 秒內移動與砍擊加速、眼睛拉出紅色飄帶；按住攻擊鍵主角會自動追殺最近的敵人並連招，推搖桿可覆蓋方向。</p><p>支援技頭像在畫面下方，開局尚未招募——精靈、矮人、蜥蜴僧侶、女神官都在旅店裡，走近對話達成條件即可招募解鎖。打倒哥布林有機會掉落寶物（Boss 必掉高稀有），帶回旅店存入右下角寶箱收藏，每種首件給被動加成。數字 1–4 依序呼叫支援技。Z 油罐、X 辣椒粉、C 煙霧彈。Esc 暫停。</p><p>突發任務看紫色箭頭。守住南方防線或斬殺薩滿可增賞金與士氣。高士氣提升傷害。倒下可復活一次，再倒下只領本場一半賞金。</p><small>累計 100／500／1000／5000 斬晉升稱號。</small><small>'+bosses.map(b=>b.name+'　'+b.hint).join('<br>')+'</small>'+mapCredits,paused?[['繼續戰鬥',closePanel],[music?'音樂：開':'音樂：關',()=>{mute();help()}],[sfxOn?'音效：開':'音效：關',()=>{toggleSfx();help()}],['撤退',()=>finish(false)]]:[[music?'音樂：開':'音樂：關',()=>{mute();help()}],[sfxOn?'音效：開':'音效：關',()=>{toggleSfx();help()}],['知道了',closePanel]])
@@ -1688,8 +1803,8 @@ function start(endless=false){
  const startField=endless?fields[Math.floor(rand()*fields.length)]:battlefield(choice);
  selectField(startField);
  wake();closePanel();clearInput();cut=null;mode='battle';sfx('door_close',.6);sfxLater('unsheathe',.6,1,250);$('inn').hidden=true;$('game').hidden=false;$('toast').hidden=true;resize();
- let max=Math.round((170+data.up[1]*25)*(meal===1?1.4:1)*(1+chestBonus().hp));
- B={edge:0,windups:0,endless:!!endless,target:endless?bosses[0]:contract(choice),quest:endless?{type:'endless',name:'無盡討伐',pay:0,ko:0,time:0,field:fields.indexOf(startField),boss:0}:null,totem:null,stop:0,slow:0,popSign:1,pops:[],casters:[],cutId:0,p:{...entry,hp:max,max,face:1,walk:0,beat:0,settle:0,vx:0,vy:0,squash:0,speedNow:0,landed:false,roll:0,dodgeCD:0,hurt:0,angle:-PI/2,ifr:2,attack:0,charge:0,chain:0,swing:0,shield:0,smoke:0,musou:0,mp:meal===2?100:20,cd:[0,0,0,0],inv:[{k:0,dur:9999}],slot:0},
+ let max=Math.round((170+data.up[1]*25)*(meal===1?1.4:meal===3?1.2:1)*(1+chestBonus().hp));
+ B={edge:0,windups:0,endless:!!endless,target:endless?bosses[0]:contract(choice),quest:endless?{type:'endless',name:'無盡討伐',pay:0,ko:0,time:0,field:fields.indexOf(startField),boss:0}:null,totem:null,stop:0,slow:0,popSign:1,pops:[],casters:[],cutId:0,p:{...entry,hp:max,max,face:1,walk:0,beat:0,settle:0,vx:0,vy:0,squash:0,speedNow:0,landed:false,roll:0,dodgeCD:0,hurt:0,angle:-PI/2,ifr:2,attack:0,charge:0,chain:0,swing:0,shield:0,smoke:0,musou:0,mp:meal===2?100:meal===3?60:20,cd:[0,0,0,0],inv:[{k:0,dur:9999}],slot:0},
  time:0,ko:0,combo:0,best:0,streak:0,morale:55,revive:true,bonus:0,won:0,lost:0,shake:0,shakeX:0,shakeY:0,bloodDrops:[],red:0,flash:0,noticeT:0,phase:'fight',wave:0,wait:0,pending:0,spawn:0,nextEvent:22,eventN:0,event:null,boss:null,slain:false,
  points:forts.map((a,i)=>({...a,progress:0,taken:false,unlockAt:i*180,contested:false})),count:0,
  enemies:[],effects:[],drops:[],shots:[],fires:[],allies:[],items:[],boulders:[],waves:[],rain:0,rainTick:0,healTick:0,remains:[],nextBody:0};
@@ -1746,7 +1861,7 @@ function finish(win){
  B.resultShown=true;
  if(B.endless)return finishEndless();
  clearInput();stopVoice();cut=null;$('curtain').hidden=true;
- const q=B.quest,earned=Math.round(Math.max(0,(win?q.pay:0)+B.ko+(q.type==='capture'?B.count*50:0)+B.bonus)*(1+chestBonus().pay)),pay=win?earned:Math.floor(earned/2);
+ const q=B.quest,earned=Math.round(Math.max(0,(win?q.pay:0)+B.ko+(q.type==='capture'?B.count*50:0)+B.bonus)*(1+payBonus())),pay=win?earned:Math.floor(earned/2);
  const {ko,best,count,won,lost,bonus,revive}=B;
  const report={win,pay,ko,best,count,won,lost,bonus,revive,down:B.p.hp<=0,seconds:Math.floor(B.time),qtype:q.type,qname:q.name,loot:B.loot||[]};bankLoot(report.loot);
  data.job={index:choice,report};
@@ -1758,7 +1873,7 @@ function finishEndless(){
  clearInput();stopVoice();cut=null;$('curtain').hidden=true;
  const seconds=Math.floor(B.time);
  const score=B.wave*1000+B.ko*10+B.best*25+seconds*2;
- const pay=Math.floor(score/20*(1+chestBonus().pay));
+ const pay=Math.floor(score/20*(1+payBonus()));
  const report={wave:B.wave,ko:B.ko,best:B.best,seconds,score,pay,down:B.p.hp<=0,loot:B.loot||[]};bankLoot(report.loot);
  const rank=recordEndless(report);
  data.money+=pay;data.total+=B.ko;data.bestKO=Math.max(data.bestKO,B.ko);save();
@@ -1795,6 +1910,7 @@ function settle(job){
  data.job=null;
  let fresh=null;if(r.win)fresh=replaceQuest(job.index);
  if(r.win)data.doneTypes[q.type]=(data.doneTypes[q.type]||0)+1;
+ addMiraLove(r.win?6:2,'消單對話');
  sfx('coin2',.8);if(r.win)sfxLater('levelup',.5,1,450);data.money+=r.pay;data.total+=r.ko;data.bestKO=Math.max(data.bestKO,r.ko);save();guide();focusSpot();
  modal(r.win?'討伐成功':r.down?'討伐失敗':'撤退歸營','<div class="row"><b>'+q.name+'・'+QTYPES[q.type].tag+'</b><span>'+r.seconds+' 秒</span></div><p>'+r.ko+' KO　最高 '+r.best+' 連斬　目標 '+questGoal(q)+'</p><small>委託 '+(r.win?q.pay:0)+'　斬敵 '+r.ko+''+(q.type==='capture'?'　占點 '+r.count*50:'')+'<br>'+(fresh?'委託板已換上新任務：【'+QTYPES[fresh.type].tag+'】'+fresh.name+'<br>':'')+'突發任務 '+r.won+' 勝 '+r.lost+' 敗　賞金 '+(r.bonus>=0?'+':'')+r.bonus+(r.loot&&r.loot.length?'<br>帶回寶物：'+lootSummary(r.loot)+'（去寶箱存入收藏）':'')+'</small><p class="row">'+(r.win?'獲得賞金':'本場賞金減半')+'<span class="coin">'+gold+r.pay+'</span></p>'+mapCredits,[['返回旅店',closePanel]]);
  {
@@ -1847,6 +1963,7 @@ function wound(n){
  let p=B.p;if(p.ifr>0||p.shield>0||p.smoke>0||p.hp<=0)return;
  if(p.musou>0){p.hurt=0;p.ifr=.45}else{p.hurt=.23;p.swing=p.roll=0;p.attack=p.hurt;p.chain=0;p.charge=0;p.queued=false;p.ifr=1.35}
  p.hp=Math.max(0,p.hp-Math.ceil(n*(1+choice*.22)));B.shake=5;B.red=.23;B.morale=Math.max(0,B.morale-2);
+ if(p.hp>0&&p.hp<p.max*.3&&data.potion>0){data.potion--;p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*.5));save();announce('高級藥水自動使用！回復一半體力（剩 '+data.potion+' 瓶）',2.6);pulse(p,150,'#8dff9a');sfx('heal',.8)}
  sfx('hero_hurt',.85);stopChargeSfx();
  if(!p.hp&&B.revive){
  B.revive=false;p.hp=Math.ceil(p.max/2);p.ifr=5;p.mp=p.musou>0?0:100;
@@ -2001,7 +2118,7 @@ function bladeContact(p,q,b,t){
 function strikeEnemy(p,q,contact){
  const w=p.weapon,k=w.k,power=p.power,{dir,launch}=contact;
  q.lastCut=p.cutId;
- const damage=p.damage??=[38,52,74,58][k]*(w.dur?1:.54)*(1+.12*data.up[0])*(1+chestBonus().atk)*(meal?1:1.25)*(.85+B.morale*.003)*p.form.scale*(1+power*2.8);
+ const damage=p.damage??=[38,52,74,58][k]*(w.dur?1:.54)*(1+.12*data.up[0])*(1+chestBonus().atk+.02*(data.stone||0))*(meal===0?1.25:meal===3?1.15:1)*(.85+B.morale*.003)*p.form.scale*(1+power*2.8);
  if(power>=1&&!p.grabbed&&dist(p,q)<=120**2&&(q.k===MOB||q.k===ARCH)){
  p.grabbed=true;hit(q,999,0,dir,true,'grab',contact);
  B.shots.push({x:p.x,y:p.y,a:dir,k:q.k,face:q.face,speed:625,life:.68,kind:'throw',dmg:damage*1.65});announce('抓投！',.85)
@@ -3226,13 +3343,76 @@ function pointer(q,name,col,cx,cy,outer){
 }
 function drawHUD(cx,cy){
  let p=B.p,f=hud,l=ox,t=oy,w=Math.min(vw*.41,16*f),h=f*4.15,e=B.event;
- fill(l,t,w,h,'#170f14e6');fill(l,t,3,h,'#d8a04b');
- let rows=[['體力',p.hp/p.max,'#ef4734'],['無雙',p.musou>0?p.musou/MUSOU_TIME:p.mp/100,p.musou>0?'#ff2038':'#439be8'],['士氣',B.morale/100,'#ffbf3a']];
- rows.forEach(([n,v,c],i)=>{
- let y=t+f*(.78+1.29*i);
- label(n,l+f*.48,y,f,'#ffe8b3','left');bar(l+3*f,y-.42*f,w-3.6*f,.84*f,v,c);
- label(!i?p.hp+' / '+p.max:i===1&&p.musou>0?Math.ceil(p.musou)+' 秒':Math.floor(100*v)+'%',l+w*.59+f,y,.89*f,'#fff','center',w-3.8*f)
- });
+ // Musou-style HUD: portrait ring + slanted HP / gold musou / sword morale
+ const hpFrac=clamp(p.hp/p.max,0,1);
+ if(B.hpGhost===undefined||B.hpGhost<hpFrac){B.hpGhost=hpFrac;B.hpGhostT=B.time}
+ else if(B.hpGhost>hpFrac&&B.time-(B.hpGhostT||0)>.45)B.hpGhost=Math.max(hpFrac,B.hpGhost-.006);
+ if(B.hpGhost>hpFrac&&B.hpGhostPrev!==hpFrac){/* keep delay anchor */}
+ if(hpFrac<(B.hpPrev??1))B.hpGhostT=B.time;
+ B.hpPrev=hpFrac;
+ const slant=(x,y,bw,bh,frac,style,bg)=>{
+  const sk=bh*.55;
+  C.beginPath();C.moveTo(x+sk,y);C.lineTo(x+bw+sk,y);C.lineTo(x+bw,y+bh);C.lineTo(x,y+bh);C.closePath();
+  C.fillStyle=bg||'#2a1418e6';C.fill();C.strokeStyle='#0d0608';C.lineWidth=2;C.stroke();
+  if(frac>0){C.save();C.clip();C.fillStyle=style;C.fillRect(x,y,(bw+sk)*clamp(frac,0,1),bh);C.restore()}
+ };
+ // backdrop
+ const bgGrad=C.createLinearGradient(l,t,l+w,t+h);
+ bgGrad.addColorStop(0,'#170f14d9');bgGrad.addColorStop(1,'#170f1400');
+ C.fillStyle=bgGrad;C.fillRect(l,t,w+2*f,h);
+ // portrait
+ const pcx=l+1.95*f,pcy=t+1.95*f,pr=1.72*f;
+ C.save();C.beginPath();C.arc(pcx,pcy,pr,0,TAU);C.clip();
+ C.fillStyle='#241019';C.fillRect(pcx-pr,pcy-pr,pr*2,pr*2);
+ if(!window.__hudAvatar){window.__hudAvatar=new Image();window.__hudAvatar.src=media.cutin_gs}
+ const av=window.__hudAvatar;
+ if(av.complete&&av.naturalWidth){
+  const side=Math.min(av.naturalWidth,av.naturalHeight);
+  C.filter='brightness(1.45) saturate(1.15)';
+  C.drawImage(av,(av.naturalWidth-side)*.38,av.naturalHeight*.02,side,side,pcx-pr,pcy-pr,pr*2,pr*2);
+  C.filter='none';
+ }
+ C.restore();
+ C.beginPath();C.arc(pcx,pcy,pr,0,TAU);
+ C.strokeStyle=p.musou>0?'#ff2038':'#d8a04b';C.lineWidth=Math.max(2.5,f*.22);C.stroke();
+ C.beginPath();C.arc(pcx,pcy,pr+f*.16,0,TAU);C.strokeStyle='#5a3418';C.lineWidth=1.5;C.stroke();
+ const bx=l+4.05*f,bw=w-4.45*f;
+ // HP bar with white delayed damage
+ const hpCol=hpFrac>.5?'#58d13d':hpFrac>.25?'#ffc93a':'#ef3a2a';
+ slant(bx,t+.5*f,bw,1.0*f,B.hpGhost,'#f5f2e8');
+ slant(bx,t+.5*f,bw,1.0*f,hpFrac,hpCol,'#00000000');
+ label('體力',bx+.3*f,t+1.0*f,.82*f,'#fff','left');
+ label(p.hp+' / '+p.max,bx+bw-.2*f,t+1.0*f,.82*f,'#fff','right');
+ // Musou bar: gold flame, pulsing when full / active
+ const mpFrac=p.musou>0?p.musou/MUSOU_TIME:p.mp/100,mpFull=p.mp>=100||p.musou>0;
+ const mpGrad=C.createLinearGradient(bx,0,bx+bw,0);
+ if(p.musou>0){mpGrad.addColorStop(0,'#ff2038');mpGrad.addColorStop(1,'#ffb03a')}
+ else{mpGrad.addColorStop(0,'#b8860b');mpGrad.addColorStop(.6,'#ffd94d');mpGrad.addColorStop(1,'#fff2b0')}
+ C.save();
+ if(mpFull){C.shadowColor=p.musou>0?'#ff2038':'#ffd94d';C.shadowBlur=10+7*Math.sin(B.time*9)}
+ slant(bx,t+1.78*f,bw,.82*f,mpFrac,mpGrad);
+ C.restore();
+ // flame stripes
+ C.save();C.beginPath();
+ const sk2=.82*f*.55;C.moveTo(bx+sk2,t+1.78*f);C.lineTo(bx+bw+sk2,t+1.78*f);C.lineTo(bx+bw,t+2.6*f);C.lineTo(bx,t+2.6*f);C.closePath();C.clip();
+ C.strokeStyle='#ffffff55';C.lineWidth=2;
+ for(let fx=bx-((B.time*36)%16);fx<bx+bw*clamp(mpFrac,0,1);fx+=16){
+  C.beginPath();C.moveTo(fx,t+2.62*f);C.quadraticCurveTo(fx+5,t+2.15*f,fx+2,t+1.76*f);C.stroke();
+ }
+ C.restore();
+ label(p.musou>0?'無雙 '+Math.ceil(p.musou)+' 秒':'無雙',bx+.3*f,t+2.19*f,.82*f,mpFull?'#fff7d6':'#ffe8b3','left');
+ // Morale: sword tick marks
+ label('士氣',bx+.3*f,t+3.25*f,.82*f,'#ffe8b3','left');
+ const ticks=10,tw=(bw-3.4*f)/ticks;
+ for(let i2=0;i2<ticks;i2++){
+  const sx=bx+2.1*f+i2*tw,sy=t+3.25*f,on=B.morale>=(i2+1)*10-.01,half=!on&&B.morale>i2*10;
+  C.save();C.translate(sx,sy);C.rotate(-.5);
+  C.fillStyle=on?'#ffd94d':half?'#b8860b':'#4a3a42';
+  C.beginPath();C.moveTo(0,-.52*f);C.lineTo(.13*f,-.3*f);C.lineTo(.09*f,.28*f);C.lineTo(-.09*f,.28*f);C.lineTo(-.13*f,-.3*f);C.closePath();C.fill();
+  C.fillRect(-.24*f,.28*f,.48*f,.1*f);C.fillRect(-.06*f,.38*f,.12*f,.22*f);
+  C.restore();
+ }
+ label(Math.floor(B.morale)+'%',bx+bw-.2*f,t+3.25*f,.82*f,'#fff','right');
  let x=l+w+.6*f,limit=vw-ox-buttonSize-x;
  const bounce=Math.sin((B.koPulse||0)*PI/.22);
  label(B.ko+' KO',x,t+(1.15-bounce*.18)*f,(2.15+.54*bounce)*f,'#ffdc62','left',limit);
@@ -3399,7 +3579,9 @@ const guests=[
  ['mira',336,125,0,59],['merchant',483,126,0,55],['villager',608,158,2,55],
  ['lizard',63,192,1,60],['dwarf',101,272,1,49],['elf',236,274,2,55],
  ['priestess',387,335,0,55],['bard',570,279,2,55]
-].map(([id,x,y,dir,h])=>({id,x,y,dir,h}));
+].map(([id,x,y,dir,h])=>({id,x,y,dir,h,homeX:x,homeY:y,step:0,moving:false,sitting:false,
+ tx:x,ty:y,wait:Math.random()*2.5,stuck:0,bubble:'',bubbleUntil:0,nextBubble:4+Math.random()*10,
+ speed:32+Math.random()*16}));
 const fixtures=[
  // Atlas source, size and placement, then the y coordinate for depth sorting.
  [0,386,160,76,256,96,158],[168,386,96,76,435,96,158],
@@ -3471,6 +3653,86 @@ function walkHall(dt){
  if(canStand(hero.x,y))hero.y=y;
  const prevStep=hero.step;hero.step=(hero.step+dt*10)%4;if(Math.floor(prevStep)!==Math.floor(hero.step))sfx('step'+(1+(stepIdx++%4)),.14)
 }
+
+// Living inn: everyone except Mira and the merchant wanders the hall.
+const NPC_LINES={
+ elf:['哼，哥布林的味道真難聞。','箭要省著用……才怪。','這裡的麥酒還不差。'],
+ dwarf:['酒！再來一杯！','我的斧頭可不等人。','矮人從不欠人情，記好了。'],
+ lizard:['貧僧正在修行。','起司……真是美味。','心靜，自然涼。'],
+ priestess:['地母神保佑您。','受傷了要說喔。','今天也要平安回來。'],
+ villager:['聽說村外又有哥布林了……','今年的收成還不錯。','那位獵人又回來了！'],
+ bard:['♪ 哥布林殺手之歌～','新曲子，聽聽看？','旅人的故事最下酒。']
+};
+const NPC_POIS=[ // sit by tables / stand by the fireplace
+ {x:122,y:302,dir:3,sit:true},{x:214,y:302,dir:3,sit:true},
+ {x:458,y:306,dir:3,sit:true},{x:514,y:306,dir:3,sit:true},
+ {x:578,y:186,dir:1,sit:false},{x:606,y:212,dir:1,sit:false},
+ {x:70,y:150,dir:1,sit:false},{x:300,y:322,dir:3,sit:false}
+];
+const RECRUIT_GUEST={recruit0:'elf',recruit1:'dwarf',recruit2:'lizard',recruit3:'priestess'};
+function npcCanStand(g,x,y){
+ const trapped=obstacles.some(([l,t,r,b])=>g.x>l-12&&g.x<r+12&&g.y>t-8&&g.y<b+8);
+ return x>=34&&x<=638&&y>=120&&y<=354&&
+  (trapped||!obstacles.some(([l,t,r,b])=>x>l-12&&x<r+12&&y>t-8&&y<b+8))&&
+  !guests.some(o=>o!==g&&(x-o.x)**2+((y-o.y)*1.5)**2<30**2)&&
+  (x-hero.x)**2+((y-hero.y)*1.5)**2>34**2;
+}
+function npcPickTarget(g){
+ for(let i=0;i<14;i++){
+  let tx,ty,sit=false,dir=null;
+  if(Math.random()<.3){
+   const poi=NPC_POIS[Math.floor(Math.random()*NPC_POIS.length)];
+   tx=poi.x+(Math.random()*16-8);ty=poi.y+(Math.random()*8-4);sit=poi.sit;dir=poi.dir;
+  }else{
+   tx=g.homeX+(Math.random()*380-190);ty=g.homeY+(Math.random()*190-95);
+  }
+  if(npcCanStand(g,tx,ty)){g.tx=tx;g.ty=ty;g.sitAt=sit;g.faceAt=dir;return}
+ }
+ g.tx=g.homeX;g.ty=g.homeY;g.sitAt=false;g.faceAt=null;
+}
+function updateNPCs(dt,t){
+ for(const g of guests){
+  if(g.id==='mira'||g.id==='merchant')continue; // fixed posts
+  // speech bubble timer
+  if(t>g.nextBubble){
+   const lines=NPC_LINES[g.id];
+   if(lines){g.bubble=lines[Math.floor(Math.random()*lines.length)];g.bubbleUntil=t+2.6}
+   g.nextBubble=t+8+Math.random()*9;
+  }
+  // player close: stop and face the player
+  const dxh=hero.x-g.x,dyh=hero.y-g.y;
+  if(dxh*dxh+dyh*dyh<54**2){
+   g.moving=false;g.sitting=false;g.step=0;
+   g.dir=Math.abs(dxh)>Math.abs(dyh)?dxh>0?1:2:dyh>0?0:3;
+   continue;
+  }
+  if(g.wait>0){g.wait-=dt;g.moving=false;continue}
+  g.sitting=false;
+  const dx=g.tx-g.x,dy=g.ty-g.y,dist=Math.hypot(dx,dy);
+  if(dist<4){
+   g.moving=false;g.step=0;
+   if(g.faceAt!==null&&g.faceAt!==undefined)g.dir=g.faceAt;
+   g.sitting=!!g.sitAt;
+   g.wait=g.sitting?4+Math.random()*5:1.5+Math.random()*3.5;
+   npcPickTarget(g);
+   continue;
+  }
+  g.dir=Math.abs(dx)>Math.abs(dy)?dx>0?1:2:dy>0?0:3;
+  const stride=g.speed*dt,nx=g.x+dx/dist*stride,ny=g.y+dy/dist*stride;
+  let moved=false;
+  if(npcCanStand(g,nx,g.y)){g.x=nx;moved=true}
+  if(npcCanStand(g,g.x,ny)){g.y=ny;moved=true}
+  g.moving=moved;
+  if(moved){g.step=(g.step+dt*7)%4;g.stuck=0}
+  else if((g.stuck+=dt)>.7){g.stuck=0;g.wait=.4+Math.random();npcPickTarget(g)}
+ }
+ // recruit interaction spots follow their NPC
+ for(const s of places){
+  const gid=RECRUIT_GUEST[s.id];if(!gid)continue;
+  const g=guests.find(o=>o.id===gid);
+  s.x=g.x;s.y=g.y;s.top=g.y-g.h-15;
+ }
+}
 function findSpot(){
  let best=56**2,spot=null;
  for(const s of places){
@@ -3517,8 +3779,8 @@ function drawHall(t){
  for(const [i,g] of [...guests,hero].entries()){
  const x=Math.round(g.x),y=Math.round(g.y),player=g===hero;
  layers.push({y,draw(){
- const frame=player?Math.floor(g.step):0,sz=g.h;
- const lift=g.moving?2.4*Math.abs(Math.sin(g.step*PI/2)):g.settle>0?-1.5*Math.sin(g.settle/.18*TAU):1.1*(1+Math.sin(t*(2.35+i*.12)+i*2.37));
+ const frame=g.moving?Math.floor(g.step)%4:0,sz=g.h;
+ const lift=g.moving?2.4*Math.abs(Math.sin(g.step*PI/2)):g.sitting?-7:g.settle>0?-1.5*Math.sin(g.settle/.18*TAU):1.1*(1+Math.sin(t*(2.35+i*.12)+i*2.37));
  const shadow=1-lift*.055;
  e(x,y,sz*.36*shadow,6*shadow,'#190a14a6');
  c.imageSmoothingEnabled=true;
@@ -3527,6 +3789,16 @@ function drawHall(t){
  }})
  }
  layers.sort((a,b)=>a.y-b.y).forEach(q=>q.draw());
+ // NPC speech bubbles
+ for(const g of guests){
+  if(!g.bubble||t>g.bubbleUntil)continue;
+  c.font='11px sans-serif';
+  const tw=c.measureText(g.bubble).width,bw=tw+14,bx=clamp(g.x-bw/2,4,672-bw-4),by=g.y-g.h-30;
+  c.fillStyle='#fff8eccc';c.strokeStyle='#7a4a00';c.lineWidth=1.2;
+  c.beginPath();c.roundRect(bx,by,bw,19,7);c.fill();c.stroke();
+  c.beginPath();c.moveTo(g.x-4,by+18);c.lineTo(g.x+4,by+18);c.lineTo(g.x,by+24);c.closePath();c.fill();
+  c.fillStyle='#3a2410';c.textAlign='center';c.fillText(g.bubble,bx+bw/2,by+14);c.textAlign='left';
+ }
  // Treasure chest prop (bottom-right), glows when loot waits to be stored.
  {const cx=570,cy=330,hasLoot=Object.values(data.carry).some(n=>n>0);
   e(cx,cy,30,7,'#190a14a6');
@@ -3579,20 +3851,25 @@ function pickOrder(food){
  let index=food?meal:choice;
  const list=$(food?'meals':'quests');
  modal(food?'旅店餐桌':'討伐委託板','<div id="choices"></div><p id="detail"></p>',[[food?'確認點餐':'接下委託',()=>{
- if(food){meal=data.meal=index;sfx('eat'+(1+Math.floor(Math.random()*2)),.8);if(Math.random()<.25)sfxLater('burp',.5,1,900)}
+ if(food){
+   if(index===3&&miraLevel()<2){toast('米菈特製料理需好感達「信賴」才解鎖（目前 '+MIRA_LEVELS[miraLevel()][0]+'）');return}
+   if(data.money<MEAL_PRICES[index]){toast('賞金不足 '+MEAL_PRICES[index]);return}
+   data.money-=MEAL_PRICES[index];meal=data.meal=index;
+   sfx('eat'+(1+Math.floor(Math.random()*2)),.8);if(Math.random()<.25)sfxLater('burp',.5,1,900);
+   if(index===3)addMiraLove(8,'點特製料理')}
  else if(!data.job){choice=index;data.job={index};sfx('paper_quest',.6);sfxLater('quest_accept',.7,1,180)}
  save();closePanel();guide();focusSpot();
  toast(food?foods[index].join('　'):'已接單，請到櫃台找米菈')
- }],...(food&&!isRecruited(1)&&data.dwarfMeals<3?[['請矮人吃飯（50 賞金，'+data.dwarfMeals+' / 3）',()=>{
-   if(data.money<50){toast('賞金不足 50');return}
-   data.money-=50;data.dwarfMeals++;data.dwarfMeal=true;save();closePanel();guide();
+ }],...(food&&!isRecruited(1)&&data.dwarfMeals<3?[['請矮人吃飯（150 賞金，'+data.dwarfMeals+' / 3）',()=>{
+   if(data.money<150){toast('賞金不足 150');return}
+   data.money-=150;data.dwarfMeals++;data.dwarfMeal=true;save();closePanel();guide();
    sfx('eat1',.8);toast('矮人吃得心滿意足！（'+data.dwarfMeals+' / 3 餐）'+(data.dwarfMeals>=3?'備好 1500 賞金再去找他談招募':'還要再請 '+(3-data.dwarfMeals)+' 餐'));
   }]]:[]),...(food?[]:[['無盡討伐',()=>endlessIntro()]]),['返回',closePanel]]);
  $('choices').append(list);
  function preview(i){
  index=i;
  [...list.children].forEach((el,j)=>{el.classList.toggle('on',i===j);el.setAttribute('aria-pressed',i===j)});
- $('detail').textContent=food?'本次討伐享有「'+foods[i].join('　')+'」，出發前可免費換餐。':battlefield(i).name+'　【'+QTYPES[questAt(i).type].tag+'】'+questGoal(questAt(i))+'。'+QTYPES[questAt(i).type].hint
+ $('detail').textContent=food?'「'+foods[i].join('　')+'」價格 '+MEAL_PRICES[i]+' 賞金'+(i===3&&miraLevel()<2?'（好感達「信賴」解鎖，目前 '+MIRA_LEVELS[miraLevel()][0]+'）':'')+'。':battlefield(i).name+'　【'+QTYPES[questAt(i).type].tag+'】'+questGoal(questAt(i))+'。'+QTYPES[questAt(i).type].hint
  }
  [...list.children].forEach((el,i)=>el.onclick=()=>{sfx('ui_click',.5);preview(i)});preview(index)
 }
@@ -3653,11 +3930,16 @@ window.addEventListener('blur',stopWalk);
 window.addEventListener('resize',()=>{if(mode==='inn')hallSize();if(mode==='cover')fitCover()});
 // Scripts pair short voice cues with a sequence of expressions and lines.
 function talkMira(){
+ const today=new Date().toISOString().slice(0,10);
+ if(data.miraTalkDay!==today){data.miraTalkDay=today;addMiraLove(3,'每日對話')}
  const job=data.job,r=job?.report;
  let lines,voice,action;
  if(!job){
  voice='welcome';action='告辭';
- lines=[['smile','歡迎回來！老位子替你留著呢。今天也只接哥布林的委託嗎？'],['tease','唉，我就知道。新委託在左邊的板子上，選好了把單子拿來給我喔。']]
+ lines=miraLevel()>=4?[['laugh','你來啦！今天想吃什麼，我都給你做。委託什麼的，晚點再說嘛。'],['tease','哼，別以為我不知道，你就是來看我的吧？……我也一樣啦。']]
+   :miraLevel()>=3?[['tease','又來啦？老位子給你留著，麥酒也先冰好了。'],['smile','新委託在板子上。選好了拿來給我，不准受傷回來喔。']]
+   :miraLevel()>=2?[['smile','歡迎回來！今天的特製料理要試試嗎？只做給你吃的喔。'],['tease','新委託在左邊板子上，選好了把單子拿來給我。']]
+   :[['smile','歡迎回來！老位子替你留著呢。今天也只接哥布林的委託嗎？'],['tease','唉，我就知道。新委託在左邊的板子上，選好了把單子拿來給我喔。']]
  }else if(!r){
  voice='tease';action='確認出發';
  lines=[['tease','「'+questAt(job.index).name+'」……又是哥布林？我連你要說什麼都猜得到啦。'],['smile','前往'+battlefield(job.index).name+'，【'+QTYPES[questAt(job.index).type].tag+'】'+questGoal(questAt(job.index))+'。'+QTYPES[questAt(job.index).type].hint+'\n帶上'+foods[meal][0]+'，準備好就出發吧！']]
@@ -3676,6 +3958,7 @@ function talkMira(){
  lines[1][1]+='\n待領賞金　'+r.pay.toLocaleString()+' 枚'
  }
  dialog={job,lines,action,page:0};
+ document.getElementById('miraLove').textContent=miraHearts();
  $('inn').querySelector('header').inert=true;$('inn').querySelector('footer').inert=true;
  $('conversation').hidden=false;$('later').hidden=!job;
  showLine();wake();playVoice('mira_'+voice)
@@ -3739,7 +4022,7 @@ function frame(now){
  previousTime=now;
  if(mode==='inn'){
  if(dialog)animateMira(dt);
- else if($('overlay').hidden){walkHall(dt);drawHall(now/1000)}
+ else if($('overlay').hidden){walkHall(dt);updateNPCs(dt,now/1000);drawHall(now/1000)}
  }
  if(mode!=='cover')bgm();
  if(mode==='battle'&&!paused){
