@@ -4104,7 +4104,7 @@ const fixtures=[
 const obstacles=[
  [16,92,88,133],[250,90,421,159],[431,90,536,159],[551,94,653,117],
  [91,243,246,282],[432,256,535,287],[13,228,45,249],[608,263,645,286],
- [17,320,137,373],[197,351,229,373],[510,323,656,373],[241,319,261,373],[410,319,432,373]
+ [17,320,137,373],[197,351,229,373],[510,323,656,373]
 ];
 const places=[
  {id:'quest',label:'委託板',action:'選擇委託',icon:'scroll',x:180,y:110,top:21,rx:48,ry:0},
@@ -4271,6 +4271,9 @@ function drawHall(t){
  const [r,e,glow]=pen(c);
  c.shadowColor='#0b0304';c.shadowBlur=18;
  c.drawImage(floorArt,0,0,672,384,0,0,672,384);c.shadowBlur=0;
+ // entrance pillars removed: clone floor/carpet over baked-in posts
+ c.drawImage(floorArt,238,244,26,50,238,308,26,50);c.drawImage(floorArt,278,358,26,26,238,358,26,26);
+ c.drawImage(floorArt,408,244,26,50,408,308,26,50);c.drawImage(floorArt,368,358,26,26,408,358,26,26);
  c.save();c.beginPath();c.rect(0,0,672,384);c.clip();
  c.drawImage(floorArt,516+50*(Math.floor(t*7)%3),394,48,39,582,77,48,39);
  const shade=c.createRadialGradient(336,190,90,336,190,375);
@@ -4297,12 +4300,7 @@ function drawHall(t){
  const shadow=1-lift*.055;
  e(x,y,sz*.36*shadow,6*shadow,'#190a14a6');
  c.imageSmoothingEnabled=true;
- if(g.id==='villager'&&villagerArt.img&&villagerArt.img.complete&&villagerArt.img.naturalWidth){
-  const dirs=['down','right','right','up'];
-  c.save();c.translate(x,y-lift);
-  poseFrame(c,villagerArt,'woman_'+dirs[g.dir]+'_'+frame,64,g.dir===2);
-  c.restore();
- }else c.drawImage(chibis,(g.dir*4+frame)*100+2,innArt.cast.indexOf(g.id)*100+2,96,96,x-Math.floor(sz/2),y-sz-lift,sz,sz);
+ c.drawImage(chibis,(g.dir*4+frame)*100+2,innArt.cast.indexOf(g.id)*100+2,96,96,x-Math.floor(sz/2),y-sz-lift,sz,sz);
  c.imageSmoothingEnabled=false
  }})
  }
