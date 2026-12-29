@@ -616,7 +616,8 @@ function wake(){
   sfxBus=ac.createGain();sfxBus.gain.value=.75;sfxBus.connect(ac.destination);
   voiceBus=ac.createGain();voiceBus.gain.value=1;voiceBus.connect(ac.destination);
   loadVoices();loadSfx()}
- if(ac.state==='suspended')ac.resume().catch(()=>{})
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+  try{const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch{}
  }catch{}
 }
 function loadSfx(){
@@ -676,6 +677,15 @@ function mute(){
 function toggleSfx(){sfxOn=!sfxOn;if(sfxOn)wake();else{stopVoice();stopChargeSfx()}}
 $('audio').onclick=mute;
 document.addEventListener('pointerdown',wake,{passive:true});
+// Unlock the voice <audio> element inside a gesture so non-gesture lines
+// (boss entrance) can play later on iOS.
+document.addEventListener('pointerdown',()=>{
+ if(voiceEl||!sfxOn)return;
+ voiceEl=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=');
+ voiceEl.play().then(()=>{if(voiceEl.src.startsWith('data:audio/wav'))voiceEl.pause()}).catch(()=>{})
+},{passive:true});
+document.addEventListener('touchend',wake,{passive:true});
+document.addEventListener('click',wake,{passive:true});
 const skills=[
  {id:'gs',name:'無雙・紅眼',hue:'#bc1c30',focus:22,quotes:['哥布林……一隻不留。','來吧。全部殺光。','這就是我的工作。']},
  {id:'elf',name:'精靈・箭雨',hue:'#039b75',focus:34,quote:'哥布林什麼的，全部射穿！'},
@@ -691,14 +701,27 @@ function loadVoices(){
  voices[name]=ac.decodeAudioData(bytes.buffer).catch(()=>null)
  }
 }
+let voiceEl;
 function stopVoice(){
  voiceDuck=false;voiceSerial++;
- if(playingVoice){playingVoice.stop();playingVoice=null}
+ if(playingVoice){try{playingVoice.stop()}catch{}playingVoice=null}
+ if(voiceEl&&!voiceEl.paused){voiceEl.pause();try{voiceEl.currentTime=0}catch{}}
 }
 async function playVoice(id){
  stopVoice();
- if(!sfxOn||!ac)return;
- const serial=voiceSerial,buffer=await voices['voice_'+id];
+ if(!sfxOn)return;
+ const serial=voiceSerial,src=media['voice_'+id];
+ if(!src)return;
+ // iOS: WebAudio decode path produced no audible voice on device while
+ // HTMLAudio (BGM) works, so voice plays through an <audio> element first,
+ // started synchronously inside the tap handler; WebAudio is the fallback.
+ voiceDuck=true;
+ if(!voiceEl){voiceEl=new Audio();voiceEl.preload='auto'}
+ voiceEl.onended=()=>{if(serial===voiceSerial)voiceDuck=false};
+ voiceEl.src=src;voiceEl.volume=1;
+ try{await voiceEl.play();return}catch{}
+ if(serial!==voiceSerial||!ac)return;
+ const buffer=await voices['voice_'+id];
  if(!buffer||serial!==voiceSerial)return;
  const source=ac.createBufferSource();
  source.buffer=buffer;source.connect(voiceBus||ac.destination);
