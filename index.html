@@ -572,7 +572,7 @@ const LEADERBOARD_API='https://api.npoint.io/1d73e8e222793b379aa2';
 const data={rotation:0,money:150,total:0,bestKO:0,nickname:'',title:'見習獵人',bag:[2,2,2],up:[0,0,0],blade:180,endless:[]},key='vision-musou-1';
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 if(!Array.isArray(data.endless))data.endless=[];
-data.recruited=data.recruited||{};data.chest=data.chest||{};data.carry=data.carry||{};data.doneTypes=data.doneTypes||{};data.dwarfMeal=!!data.dwarfMeal;
+data.recruited=data.recruited||{};data.chest=data.chest||{};data.carry=data.carry||{};data.doneTypes=data.doneTypes||{};for(const k in data.doneTypes)if(typeof data.doneTypes[k]!=='number')data.doneTypes[k]=data.doneTypes[k]?1:0;data.dwarfMeals=Math.max(0,Math.floor(data.dwarfMeals||(data.dwarfMeal?1:0)));data.dwarfMeal=data.dwarfMeals>0;data.bossKills=Math.max(0,Math.floor(data.bossKills||0));
 function save(){
  data.title=['見習獵人','村莊守衛','百戰傭兵','無雙獵人','討伐傳奇'][[100,500,1000,5000].filter(x=>data.total>=x).length];
  try{localStorage.setItem(key,JSON.stringify(data))}catch{toast('此瀏覽器無法存檔，進度僅保留至關閉')}
@@ -585,24 +585,24 @@ function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(
 // grants small passive bonuses for the first copy of each treasure. ----
 const RECRUITS=[
  {id:'elf',name:'精靈',skill:'箭雨',focus:34,
-  cond:()=>data.total>=100,progress:()=>'累計 KO '+Math.min(data.total,100)+' / 100',
-  intro:['哼，你就是那個只接哥布林委託的傢伙？','我的箭只為值得的人而放。先證明你不是三腳貓——累計砍倒 100 隻哥布林，再來跟我說話。','別誤會，我可不是想跟你組隊，只是……看你一個人砍太慢了。'],
-  ready:['1……100 隻，真的砍滿了啊。','好吧好吧，算你有點本事。我的箭雨，借你用就是了。','先說好，我可不是因為想跟你一起行動才答應的！'],
+  cond:()=>data.total>=500&&(data.doneTypes.timed||0)>=1,progress:()=>'累計 KO '+Math.min(data.total,500)+' / 500　完成限時獵殺 '+Math.min(data.doneTypes.timed||0,1)+' / 1',
+  intro:['哼，你就是那個只接哥布林委託的傢伙？','我的箭只為值得的人而放。先證明你不是三腳貓——累計砍倒 500 隻哥布林，再完成一次限時獵殺，才有資格跟我說話。','別誤會，我可不是想跟你組隊，只是……看你一個人砍太慢了。'],
+  ready:['5……500 隻，還完成了限時獵殺，真的做到了啊。','好吧好吧，算你有點本事。我的箭雨，借你用就是了。','先說好，我可不是因為想跟你一起行動才答應的！'],
   after:['今天的哥布林也全部射穿給你看。','箭矢的保養費……開玩笑的，快出發吧。','哼，跟緊一點，別拖我後腿。']},
  {id:'dwarf',name:'矮人',skill:'石彈',focus:37,
-  cond:()=>data.dwarfMeal&&data.money>=300,progress:()=>'請吃一餐 '+(data.dwarfMeal?'✓':'✗（去餐桌點「請矮人吃一餐」）')+'　賞金 '+Math.min(data.money,300)+' / 300',
-  intro:['喔？想找老夫組隊？老夫的石彈可是能砸扁一整排哥布林。','不過交情要從餐桌開始——先請老夫吃一餐，再備好 300 賞金當入隊酒錢。','吃飽了，老夫這把老骨頭就陪你鬧一場！'],
-  ready:['哈哈！這餐吃得痛快，酒錢也備齊了！','老夫的石彈從今天起就是你的了，儘管呼叫！','走走走，讓哥布林嚐嚐岩石的滋味！'],
+  cond:()=>data.dwarfMeals>=3&&data.money>=1500,progress:()=>'請矮人吃飯 '+Math.min(data.dwarfMeals,3)+' / 3 餐'+(data.dwarfMeals<3?'（去餐桌點「請矮人吃飯」）':'')+'　賞金 '+Math.min(data.money,1500)+' / 1500',
+  intro:['喔？想找老夫組隊？老夫的石彈可是能砸扁一整排哥布林。','不過交情要從餐桌開始——先請老夫吃滿三餐，再備好 1500 賞金當入隊酒錢，少一分都不行。','吃飽了，老夫這把老骨頭就陪你鬧一場！'],
+  ready:['哈哈！三餐吃得痛快，1500 酒錢也備齊了！','老夫的石彈從今天起就是你的了，儘管呼叫！','走走走，讓哥布林嚐嚐岩石的滋味！'],
   after:['石頭管夠，哥布林管殺！','回來記得再請老夫喝一杯啊。','老夫的腰還硬朗得很，放心吧。']},
  {id:'lizard',name:'蜥蜴僧侶',skill:'龍牙兵召來',focus:35,
-  cond:()=>!!(data.doneTypes.rescue||data.doneTypes.escort),progress:()=>'完成營救或護送任務 '+((data.doneTypes.rescue||data.doneTypes.escort)?'✓':'✗'),
-  intro:['貧僧修行途中，見施主殺氣雖重，卻不曾傷及無辜。','若施主願為弱者挺身——完成一次營救或護送，貧僧便與你同行。','龍牙兵將為守護而戰，而非為殺戮。'],
+  cond:()=>(data.doneTypes.rescue||0)>=1&&(data.doneTypes.escort||0)>=1,progress:()=>'完成營救 '+Math.min(data.doneTypes.rescue||0,1)+' / 1　完成護送 '+Math.min(data.doneTypes.escort||0,1)+' / 1',
+  intro:['貧僧修行途中，見施主殺氣雖重，卻不曾傷及無辜。','若施主願為弱者挺身——營救與護送各完成一次，貧僧便與你同行。','龍牙兵將為守護而戰，而非為殺戮。'],
   ready:['施主護人之心，貧僧看見了。','龍牙啊，現身吧——從今往後，貧僧與你並肩。','願祖龍庇佑我等討伐之路。'],
   after:['心如止水，龍牙自現。','施主，今日也請多多指教。','殺戮之外，莫忘守護之心。']},
  {id:'priestess',name:'女神官',skill:'聖壁',focus:66,
-  cond:()=>!!data.doneTypes.hunt,progress:()=>'完成任一討伐任務 '+(data.doneTypes.hunt?'✓':'✗'),
-  intro:['那個……我聽說您總是一個人去討伐哥布林，真的沒問題嗎？','如果您完成一次討伐任務回來，我……我想跟您一起去。我會用聖壁保護您的！','請、請不要嫌我礙事，我會努力的！'],
-  ready:['您平安回來了！討伐成功了呢！','那、那就說好了，我加入小隊！聖壁啊，守護我們！','有我在，您就不會再一個人倒下了。'],
+  cond:()=>(data.doneTypes.hunt||0)>=3&&data.bossKills>=1,progress:()=>'完成討伐 '+Math.min(data.doneTypes.hunt||0,3)+' / 3 次　擊倒 Boss '+Math.min(data.bossKills,1)+' / 1',
+  intro:['那個……我聽說您總是一個人去討伐哥布林，真的沒問題嗎？','如果您完成三次討伐、還擊倒過 Boss 平安回來，我……我想跟您一起去。我會用聖壁保護您的！','請、請不要嫌我礙事，我會努力的！'],
+  ready:['您平安回來了！三次討伐，還擊倒了 Boss……真的好厲害！','那、那就說好了，我加入小隊！聖壁啊，守護我們！','有我在，您就不會再一個人倒下了。'],
   after:['今天也請讓我守護您。','受傷了要馬上告訴我喔，不可以逞強。','地母神會保佑我們的，一起加油吧！']}
 ];
 const isRecruited=i=>!!data.recruited[RECRUITS[i].id];
@@ -663,7 +663,7 @@ function talkRecruit(i){
   const btns=[];
   if(!last)btns.push(['下一句',()=>{page++;show()}]);
   else if(!joined&&R.cond())btns.push(['邀請加入小隊',()=>recruitJoin(i)]);
-  else if(!joined&&R.id==='dwarf'&&!data.dwarfMeal)btns.push(['去餐桌請他吃一餐',()=>{closePanel();pickOrder(true)}]);
+  else if(!joined&&R.id==='dwarf'&&data.dwarfMeals<3)btns.push(['去餐桌請他吃飯（'+data.dwarfMeals+' / 3）',()=>{closePanel();pickOrder(true)}]);
   btns.push(['告辭',closePanel]);
   modal(R.name+(joined?'（小隊成員）':''),
    '<img src="'+media['cutin_'+R.id]+'" alt="" style="width:100%;max-height:34dvh;object-fit:cover;object-position:'+R.focus+'% 30%;border-radius:10px">'
@@ -676,7 +676,7 @@ function talkRecruit(i){
 }
 function recruitJoin(i){
  const R=RECRUITS[i];
- if(R.id==='dwarf'){if(data.money<300){toast('賞金不足 300');return}data.money-=300}
+ if(R.id==='dwarf'){if(data.money<1500){toast('賞金不足 1500');return}data.money-=1500}
  data.recruited[R.id]=true;save();closePanel();
  const el=document.createElement('div');el.id='recruitScreen';
  el.style.cssText='position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,10,4,.35),rgba(5,2,8,.9));font-family:system-ui,sans-serif;cursor:pointer';
@@ -1934,7 +1934,7 @@ function hit(q,dmg,force,angle,gain=true,slash='',contact=null){
  }else if(B.effects.length<360)sparks(q.x,q.y-15,'#ffda64',q.hp<=0?3:2);
  if(q.hp>0){if(goblinBody(q.k)&&Math.random()<.1)sfx('goblin_hurt'+(1+Math.floor(Math.random()*2)),.32);return}
  if(q===B.totem){B.totem=null;B.boss.summon=13;pulse(q,125,'#7dff9d');announce('圖騰已破！攻擊大薩滿！')}
- if(q===B.boss){B.boss=null;B.slain=true;sfx('boss_roar2',.95,.9);boom();announce(B.target.name+'已倒下！')}
+ if(q===B.boss){B.boss=null;B.slain=true;data.bossKills=(data.bossKills||0)+1;save();sfx('boss_roar2',.95,.9);boom();announce(B.target.name+'已倒下！')}
  if(B.event?.target===q)resolve(true);
  B.ko++;B.combo++;rollTreasure(q);
  if(p.musou>0&&B.combo>=3&&rand()<.22)splatterBlood(4,false);
@@ -3583,10 +3583,10 @@ function pickOrder(food){
  else if(!data.job){choice=index;data.job={index};sfx('paper_quest',.6);sfxLater('quest_accept',.7,1,180)}
  save();closePanel();guide();focusSpot();
  toast(food?foods[index].join('　'):'已接單，請到櫃台找米菈')
- }],...(food&&!isRecruited(1)&&!data.dwarfMeal?[['請矮人吃一餐（50 賞金）',()=>{
+ }],...(food&&!isRecruited(1)&&data.dwarfMeals<3?[['請矮人吃飯（50 賞金，'+data.dwarfMeals+' / 3）',()=>{
    if(data.money<50){toast('賞金不足 50');return}
-   data.money-=50;data.dwarfMeal=true;save();closePanel();guide();
-   sfx('eat1',.8);toast('矮人吃得心滿意足！備好 300 賞金再去找他談招募');
+   data.money-=50;data.dwarfMeals++;data.dwarfMeal=true;save();closePanel();guide();
+   sfx('eat1',.8);toast('矮人吃得心滿意足！（'+data.dwarfMeals+' / 3 餐）'+(data.dwarfMeals>=3?'備好 1500 賞金再去找他談招募':'還要再請 '+(3-data.dwarfMeals)+' 餐'));
   }]]:[]),...(food?[]:[['無盡討伐',()=>endlessIntro()]]),['返回',closePanel]]);
  $('choices').append(list);
  function preview(i){
