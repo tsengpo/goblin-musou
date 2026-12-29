@@ -696,10 +696,10 @@ function seriesProgress(sid){
 }
 function rollTreasure(q){
  let rar=-1;const r=rand();
- const waveMul=B.endless?1+Math.min(1,Math.max(0,(B.wave||1)-5)*.05):1; // endless: +5%/wave past 5, cap x2
+ const waveMul=B.endless?1+Math.min(1,Math.max(0,(B.wave||1)-5)*.05):1; // endless: +5%/wave past 5, cap x2 (normal cap 0.4%, under 0.5%)
  if(q===B.boss||q.k>=7)rar=r<.25?3:r<.85?2:-1;            // boss: 25% legendary / 60% epic / 15% none
- else if(q.k>=3)rar=r<.001*waveMul?3:r<.01*waveMul?2:r<.05*waveMul?1:-1;   // elites 5%
- else rar=r<.0002*waveMul?2:r<.002*waveMul?1:r<.012*waveMul?0:-1;          // normal goblins 1.2%
+ else if(q.k>=3)rar=r<.0004*waveMul?3:r<.004*waveMul?2:r<.02*waveMul?1:-1;   // elites 2%
+ else rar=r<.00003*waveMul?2:r<.0003*waveMul?1:r<.002*waveMul?0:-1;          // normal goblins 0.2%
  if(rar<0)return;
  const pool=TREASURES.filter(t=>t.rar===rar);
  const t=pool[Math.floor(rand()*pool.length)];
@@ -1016,7 +1016,7 @@ function shop(){
  $('panel').scrollTop=y
 }
 function help(){
- modal(paused?'暫停討伐':'討伐手冊',(paused?'':'<p>在旅店用搖桿、WASD 或方向鍵走動，靠近後按互動鍵或 E。左上方接委託，左下角點餐。找米菈確認出發，回店後再找她消單領賞。對話可按 E、Enter 或空白鍵繼續。</p>')+'<p>跟著金箭頭走，依委託目標行動：討伐、占點、營救、護送、摧毀巢穴、限時獵殺、守衛村莊。占點任務三個據點依序開放，相隔 3 分鐘。每波清完可喘息 5 秒並結束進行中的突發任務後迎戰首領。討伐成功消單後，目標和戰場都會輪替。</p><p>左搖桿或 WASD 移動，連按 J 三次使出橫掃、回斬、縱劈。揮刀中可預按下一段，按空白鍵或點翻滾閃避。長按攻擊蓄力、放開重擊，蓄滿時會抓小兵投擲。L 發動無雙：15 秒內移動與砍擊加速、眼睛拉出紅色飄帶；按住攻擊鍵主角會自動追殺最近的敵人並連招，推搖桿可覆蓋方向。</p><p>支援技頭像在畫面下方，開局尚未招募——精靈、矮人、蜥蜴僧侶、女神官都在旅店裡，走近對話達成條件即可招募解鎖。打倒哥布林有機會掉落寶物（Boss 必掉高稀有），帶回旅店存入右下角寶箱收藏，每種首件給被動加成。數字 1–4 依序呼叫支援技。Z 油罐、X 辣椒粉、C 煙霧彈。Esc 暫停。</p><p>每次擊倒可續斬 3 秒。5 連斬補 6 點無雙，10 連斬補 5 點體力，20、40、60 等每逢 20 的倍數補 8 點體力。對應的槽已滿，或發動無雙時達到 5 連斬，改加 3 點士氣。</p>'
+ modal(paused?'暫停討伐':'討伐手冊',(paused?'':'<p>在旅店用搖桿、WASD 或方向鍵走動，靠近後按互動鍵或 E。左上方接委託，左下角點餐。找米菈確認出發，回店後再找她消單領賞。對話可按 E、Enter 或空白鍵繼續。</p>')+'<p>跟著金箭頭走，依委託目標行動：討伐、占點、營救、護送、摧毀巢穴、限時獵殺、守衛村莊。占點任務三個據點依序開放，相隔 3 分鐘。每波清完可喘息 5 秒並結束進行中的突發任務後迎戰首領。討伐成功消單後，目標和戰場都會輪替。</p><p>左搖桿或 WASD 移動，連按 J 三次使出橫掃、回斬、縱劈。揮刀中可預按下一段，按空白鍵或點翻滾閃避。長按攻擊蓄力、放開重擊，蓄滿時會抓小兵投擲。L 發動無雙：15 秒內移動與砍擊加速、眼睛拉出紅色飄帶；按住攻擊鍵主角會自動追殺最近的敵人並連招，推搖桿可覆蓋方向。</p><p>支援技頭像在畫面下方，開局尚未招募——精靈、矮人、蜥蜴僧侶、女神官都在旅店裡，走近對話達成條件即可招募解鎖。打倒哥布林有小機率掉落寶物（普通 0.2%、精英 2%，Boss 有機會掉史詩／傳說），帶回旅店存入右下角寶箱收藏，每種首件給被動加成。數字 1–4 依序呼叫支援技。Z 油罐、X 辣椒粉、C 煙霧彈。Esc 暫停。</p><p>每次擊倒可續斬 3 秒。5 連斬補 6 點無雙，10 連斬補 5 點體力，20、40、60 等每逢 20 的倍數補 8 點體力。對應的槽已滿，或發動無雙時達到 5 連斬，改加 3 點士氣。</p>'
  +'<p>「疾行」巨漢移動快 16%，「狂暴」巨漢半血後加速、出手更頻繁。看見金圈時，趁 8 秒內擊倒油罐兵，炸傷圈內敵軍。</p><p>突發任務看紫色箭頭。守住南方防線或斬殺薩滿可增賞金與士氣。高士氣提升傷害。倒下可復活一次，再倒下只領本場一半賞金。</p><small>累計 100／500／1000／5000 斬晉升稱號。</small><small>'+bosses.map(b=>b.name+'　'+b.hint).join('<br>')+'</small>'+mapCredits,paused?[['繼續戰鬥',closePanel],[music?'音樂：開':'音樂：關',()=>{mute();help()}],[sfxOn?'音效：開':'音效：關',()=>{toggleSfx();help()}],['撤退',()=>finish(false)]]:[[music?'音樂：開':'音樂：關',()=>{mute();help()}],[sfxOn?'音效：開':'音效：關',()=>{toggleSfx();help()}],['知道了',closePanel]])
 }
 $('help').onclick=help;
