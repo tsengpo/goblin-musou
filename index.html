@@ -320,6 +320,13 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:.7em;pa
  #portrait{width:min(45vw,110dvh);flex:none}
  #speech{font-size:clamp(13px,2.2vw,18px);padding:1.2em 1em .7em;margin:0 0 0 -4vw}
 }
+@media(orientation:portrait){
+ #conversation{justify-content:flex-start;padding-top:0}
+ #portrait{flex:1 1 auto;width:100vw;height:auto;min-height:0;aspect-ratio:auto;mask-image:linear-gradient(90deg,transparent,black 4% 96%,transparent)}
+ #figure{mask-image:linear-gradient(black 92%,transparent)}
+ #figure img{object-fit:cover;object-position:center top}
+ #speech{flex:none;margin-top:0}
+}
 @media(prefers-reduced-motion:reduce){#cinders{display:none}#signs .goal:after{animation:none}}
 #talk{white-space:pre-line}
 #inn:has(#conversation:not([hidden])) #signs{visibility:hidden}
