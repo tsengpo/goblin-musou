@@ -1861,8 +1861,9 @@ function obtain(list,type,props){
  let q=pools[type].pop()||{};Object.assign(q,props);list.push(q);return q
 }
 function recycle(list,type,i){const q=list[i];list[i]=list[list.length-1];list.pop();pools[type].push(q)}
-function move(q,dx,dy,r=12){
+function move(q,dx,dy,r=12,ghost=false){
  q.x=clamp(q.x+dx,r,MW-r);q.y=clamp(q.y+dy,r,MH-r);
+ if(ghost)return; // cart & roll: pass through scenery, never stuck
  for(const h of nearby[cell(q.x,q.y)]){
  let x=q.x-h.x,y=q.y-h.y,a=h.w/2+r-Math.abs(x),b=h.h/2+r-Math.abs(y);
  if(a>0&&b>0){
@@ -3047,7 +3048,7 @@ function objectives(dt){
    if(!foes){
     const d=Math.hypot(wp.x-c.x,wp.y-c.y);
     if(d<26){c.wp++;if(c.wp>=c.path.length){announce('商隊安全抵達！',3);finish(true);return}announce('商隊前進中・下一站 '+c.path[c.wp].name,2.2)}
-    else{const ang=Math.atan2(wp.y-c.y,wp.x-c.x);c.ang=ang;c.moving=true;c.walk+=dt*6;move(c,Math.cos(ang)*54*dt,Math.sin(ang)*54*dt,20)}
+    else{const ang=Math.atan2(wp.y-c.y,wp.x-c.x);c.ang=ang;c.moving=true;c.walk+=dt*6;move(c,Math.cos(ang)*54*dt,Math.sin(ang)*54*dt,20,true)}
    }
   }
   if((o.spawnT-=dt)<=0){o.spawnT=11;spawnRaid(c,2+choice,430);announce('哥布林襲擊商隊！',2)}
@@ -3243,7 +3244,7 @@ function tick(dt){
  p.squash=Math.max(0,(p.squash||0)-dt);
  if(p.roll>0){
  const t=Math.min(dt,p.roll),d=t*(390+400*p.roll/ROLL_TIME)*(p.musou>0?MUSOU_MOVE:1);
- move(p,Math.cos(p.rollAngle)*d,Math.sin(p.rollAngle)*d,16);p.roll-=t;p.settle=.18;
+ move(p,Math.cos(p.rollAngle)*d,Math.sin(p.rollAngle)*d,16,true);p.roll-=t;p.settle=.18;
  p.vx=Math.cos(p.rollAngle)*390*(p.musou>0?MUSOU_MOVE:1);p.vy=Math.sin(p.rollAngle)*390*(p.musou>0?MUSOU_MOVE:1);p.moving=true;
  if(p.roll<=0){p.squash=.16;dust(p.x,p.y,7,60);if(p.queued)attack()} // landing squash + dust
  }else{
