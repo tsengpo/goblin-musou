@@ -1879,7 +1879,7 @@ function spawn(k,x,y,home=null,raid=false,escort=false){
  if(B.enemies.length>=B.limit-reserve)return;
  const max=Math.round(hpBase[k]*(1+choice*.25)*(B.endless?1+Math.max(0,B.wave-1)*.12:1)),q=obtain(B.enemies,'enemy',{k,x,y,max,hp:max,home,raid,vx:0,vy:0,z:0,vz:0,cool:.4+rand()*1.1,buff:0,blind:0,hurt:0,phase:'',time:0,face:1,lastCut:0,settle:0,beat:rand()*TAU,walk:rand()*4,angle:Math.atan2(B.p.y-y,B.p.x-x),moving:false,swing:0,ang:0,rage:false,tx:0,ty:0,spell:4,summon:5,calls:1,link:-1,gap:0,pace:(.84+rand()*.34)*(B.endless?1+Math.min(.6,Math.max(0,B.wave-1)*.03):1),flank:rand()*2-1,
  // Pooled enemies must not inherit a previous mission target, trait or manoeuvre.
- raidTarget:null,cageIdx:-1,elite:'',wing:0,wingUntil:0,evadeUntil:0,tint:k===MUTANT?0:Math.floor(rand()*6)});
+ raidTarget:null,cageIdx:-1,elite:'',wing:0,wingUntil:0,evadeUntil:0,emerge:0,emergeMax:1,tint:k===MUTANT?0:Math.floor(rand()*6)});
  move(q,0,0);return q
 }
 function perimeter(){
@@ -2729,6 +2729,7 @@ function beastAI(q,dt,ds,a){
 function enemyAI(q,dt){
  const p=B.p,k=q.k,raid=q.raid&&(B.event?.gate||q.raidTarget),t=q.raidTarget||(raid?gate:p),ds=dist(q,t),a=Math.atan2(t.y-q.y,t.x-q.x);
  q.moving=false;q.swing-=dt;q.cool-=dt;q.hurt-=dt;q.blind-=dt;q.buff-=dt;q.time-=dt;
+ if(q.emerge>0){q.emerge-=dt;q.moving=true;q.walk+=dt*11;q.z=-56*Math.max(0,q.emerge/q.emergeMax);if(q.emerge<=0)q.z=0;return}
  if(q.z>0||q.vz>0){q.z=Math.max(0,q.z+q.vz*dt);q.vz-=800*dt;move(q,q.vx*dt,q.vy*dt);q.vx*=1-4*dt;q.vy*=1-4*dt;return}
  if(k===TOTEM||q.hurt>0&&goblinBody(k))return;
  if(q.blind>0){q.phase='';return}
@@ -2926,7 +2927,16 @@ function initObjective(){
   o.target={x:gate.x,y:gate.y-40,hp:560+choice*220,max:560+choice*220,name:'商隊馬車',wp:0,ang:-PI/2,walk:0,moving:false,
    path:[{...plaza},{...forts[0]},{...forts[2]}]};
  }else if(q.type==='nest'){
-  o.actors=forts.map(f=>({x:f.x,y:f.y,hp:460+choice*240,max:460+choice*240,name:f.name+'巢穴',dead:false,spawnT:6}));
+  const candAll=[[4.8,5.2],[36.2,5.2],[36.2,27.8],[4.8,27.8],[20.5,4.4],[4.6,16.5],[36.4,16.5],[20.5,28.6],[10,4.6],[31,4.6],[10,28.4],[31,28.4],[4.8,10.5],[36.2,22.5]].map(([tx,ty])=>place(tx,ty));
+  let cand=candAll;
+  for(const[mx,my]of[[135,105],[80,60],[30,30]]){
+   const f=candAll.filter(c=>!buildings.some(h=>Math.abs(c.x-h.x)<h.w/2+mx&&Math.abs(c.y-h.y)<h.h/2+my));
+   if(f.length>=3){cand=f;break}}
+  const spots=[];while(spots.length<3&&cand.length){let bi=0,bs=-1;
+   cand.forEach((c,i)=>{const d=spots.length?Math.min(...spots.map(a=>Math.hypot(c.x-a.x,c.y-a.y))):900-i*18;if(d>bs){bs=d;bi=i}});
+   spots.push(cand.splice(bi,1)[0])}
+  o.actors=spots.map((c,i)=>({...c,hp:460+choice*240,max:460+choice*240,
+   name:(Math.min(c.x,MW-c.x)<Math.min(c.y,MH-c.y)?(c.x<MW/2?'西':'東'):(c.y<MH/2?'北':'南'))+'邊地洞',dead:false,spawnT:2.5+i*2,collapse:0,seed:i*37+11}));
  }else if(q.type==='defend'){
   o.target={x:gate.x,y:gate.y,hp:650+choice*250,max:650+choice*250,name:'村門防線'};
  }
@@ -3062,13 +3072,16 @@ function objectives(dt){
  }
  if(o.type==='nest'){
   for(const a of o.actors){
-   if(a.dead)continue;
-   if((a.spawnT-=dt)<=0){a.spawnT=13;if(dist(a,p)<620**2)wave(a,2,240)}
-   if(p.swing>0&&p.cutId!==o.lastCut&&dist(a,p)<165**2&&Math.cos(Math.atan2(a.y-p.y,a.x-p.x)-p.strike)>.1){
+   if(a.dead){a.collapse=Math.max(0,(a.collapse||0)-dt);continue}
+   if((a.spawnT-=dt)<=0){a.spawnT=11;
+    if(dist(a,p)<780**2){dust(a.x,a.y+8,10,90);
+     for(let j=0;j<2;j++){const q=spawn(j?ARCH:MOB,a.x+(j?28:-28),a.y+8);
+      if(q){q.x=a.x+(j?28:-28);q.y=a.y+8;q.emerge=q.emergeMax=.8+j*.3;q.z=-56;q.angle=Math.atan2(p.y-q.y,p.x-q.x);q.face=Math.cos(q.angle)>=0?1:-1}}}}
+   if(p.swing>0&&p.cutId!==o.lastCut&&dist(a,p)<175**2&&Math.cos(Math.atan2(a.y-p.y,a.x-p.x)-p.strike)>.1){
     o.lastCut=p.cutId;a.hp-=62*(1+.12*data.up[0])*(p.power?1+p.power*2.2:1);
-    sparks(a.x,a.y-30,'#c98a54',12);dust(a.x,a.y+16,7,80);B.shake=Math.max(B.shake,5);sfx('heavy_slam',.55,.8);
-    if(a.hp<=0){a.dead=true;o.done++;pulse(a,190,'#ffb03a');boom();sfx('oil_explosion',.7);
-     announce(a.name+' 已摧毀！（'+o.done+'/3）',2.6);
+    sparks(a.x,a.y,'#c98a54',12);dust(a.x,a.y+16,9,90);B.shake=Math.max(B.shake,5);sfx('heavy_slam',.55,.8);
+    if(a.hp<=0){a.dead=true;a.collapse=1;o.done++;pulse(a,190,'#ffb03a');boom();sfx('oil_explosion',.7);dust(a.x,a.y,26,150);
+     announce(a.name+' 已塌陷封洞！（'+o.done+'/3）',2.6);
      if(o.done>=3)finish(true)}
    }
   }
@@ -3119,7 +3132,7 @@ function projectiles(dt){
  for(let j=B.fires.length-1;j>=0;j--){
  let q=B.fires[j];q.life-=dt;
  if((q.tick-=dt)<=0){
- q.tick=.38;burstFx('flame',q.x,q.y,7,['#ff6a22','#ffb03a','#ffe27a'],.75,95,11,1);
+ q.tick=.38;burstFx('sparkle',q.x,q.y-18,5,['#ffb03a','#ffe27a'],.6,70,3);
   for(let m of B.enemies)if(dist(q,m)<145**2)hit(m,m.k===KING?67:26,0,0,false)
  }
  if(q.life<=0)B.fires.splice(j,1)
@@ -3332,6 +3345,59 @@ function flag(f){
  label(f.name+(f.taken?'・已占領':locked?'・'+fmtTime(f.unlockAt-B.time)+' 後開放':f.contested?'・敵軍爭奪中':f.progress?' '+Math.floor(f.progress*100)+'%':''),x,y-106,18/Math.min(1.2,Math.max(.75,zoom)),col)
 }
 
+// Goblin burrow: flat ground hole (pixel chunks), not a standing mound.
+function burrowChunks(a,front){
+ const x=a.x,y=a.y*Y;
+ for(let j=0;j<64;j++){
+  const ang=j/64*TAU,down=Math.sin(ang)>.12;
+  if(front!==down)continue;
+  const wob=1+(((j*29+a.seed)%9)-4)*.045;
+  const px=x+Math.cos(ang)*88*wob,py=y+Math.sin(ang)*38*wob;
+  const s=(front&&down?10:7)+((j*17+a.seed)%4)*3;
+  fill(px-s/2,py-s/3,s,s*.62,j%5===0?'#6b5a48':j%3===0?'#7a5a3a':j%2?'#4c3524':'#5d4230');
+  if(j%4===0)fill(px-s/4,py-s/3,s/2,3,'#9a7a54');
+ }
+ for(const[dx,dy,r]of[[-92,16,.5],[94,12,-.45],[-60,32,-.2],[66,34,.3]]){
+  if(!front&&dy>0)continue;
+  C.save();C.translate(x+dx,y+dy);C.rotate(r);fill(-12,-2.5,24,5,'#8f7c5c');
+  ellipse(-12,-2.5,4,4,'#9d8a68');ellipse(-12,2.5,4,4,'#9d8a68');ellipse(12,-2.5,4,4,'#9d8a68');ellipse(12,2.5,4,4,'#9d8a68');C.restore()}
+}
+function drawBurrow(a){
+ const x=a.x,y=a.y*Y;
+ ellipse(x,y+8,116,50,'#1c120c66');ellipse(x,y+4,104,44,'#38271bcc');ellipse(x,y,96,40,'#4a3423cc');
+ for(let j=0;j<34;j++){const gx=x+((j*53+a.seed)%190)-95,gy=y-34+((j*37+a.seed)%68);
+  if(((gx-x)/82)**2+((gy-y)/34)**2>1)fill(gx,gy,4+(j%3)*3,3,j%3?'#2e1f14aa':'#8a6a4a99')}
+ if(a.dead){
+  const u=1-Math.min(1,a.collapse||0);
+  ellipse(x,y,84,35,'#543c28');ellipse(x-18,y-4,48,20,'#65482f');ellipse(x+26,y+3,44,17,'#46301f');
+  if(u<1)ellipse(x,y,76*(1-u),30*(1-u),'#050303');
+  C.save();C.strokeStyle='#241610';C.lineWidth=3;C.lineCap='round';
+  for(const[dx,dy,ex,ey]of[[-58,-8,-18,2],[-18,2,16,-6],[16,-6,58,6],[-8,14,24,22]]){
+   C.beginPath();C.moveTo(x+dx,y+dy);C.lineTo(x+ex,y+ey);C.stroke()}
+  C.restore();
+  burrowChunks(a,false);burrowChunks(a,true);
+  label(a.name+'・已封洞',x,y-52,16,'#b8a58c');return;
+ }
+ ellipse(x,y,80,34,'#241610');ellipse(x,y-2,74,30,'#0d0705');ellipse(x,y-3,60,23,'#000000');
+ ellipse(x,y-9,58,17,'#120a06');
+ C.save();C.strokeStyle='#8a6a4a';C.lineWidth=4;C.beginPath();C.ellipse(x,y-2,76,31,0,PI*1.08,PI*1.92);C.stroke();
+ C.strokeStyle='#3a281a';C.lineWidth=3;C.beginPath();C.ellipse(x,y-2,68,26,0,PI*1.15,PI*1.85);C.stroke();C.restore();
+ C.save();C.strokeStyle='#2e1f14';C.lineWidth=3;C.lineCap='round';
+ for(const[dx,dy,ex,ey]of[[-84,-16,-104,-26],[84,-14,106,-22],[-70,24,-94,34],[72,26,96,36]]){
+  C.beginPath();C.moveTo(x+dx,y+dy);C.lineTo(x+ex,y+ey);C.stroke()}
+ C.restore();
+ burrowChunks(a,false);
+ for(const[dx,dy,sc]of[[-92,-8,.8],[94,-4,.7]]){
+  const sx=x+dx,sy=y+dy;
+  ellipse(sx,sy,13*sc,11*sc,'#9d8a68');ellipse(sx,sy+8*sc,8*sc,6*sc,'#857254');
+  ellipse(sx-5*sc,sy+1,3.6*sc,4.4*sc,'#170f14');ellipse(sx+5*sc,sy+1,3.6*sc,4.4*sc,'#170f14')}
+ label(a.name,x,y-58,17,'#ffb03a');bar(x-48,y-44,96,7,Math.max(0,a.hp/a.max),'#7dff9d');
+}
+function drawNestFront(){
+ if(B.obj?.type!=='nest')return;
+ for(const a of B.obj.actors)if(!a.dead)burrowChunks(a,true);
+}
+
 function drawObjective(){
  const o=B.obj;if(!o)return;
  const hpBar=(a,w=76)=>{bar(a.x-w/2,a.y*Y-78,w,7,Math.max(0,a.hp/a.max),'#7dff9d')};
@@ -3409,14 +3475,8 @@ function drawObjective(){
   }
   const vert=Math.abs(fy)>Math.abs(fx),lx=vert?x+96:x,ly=vert?y-52:y-140;
   label('商隊馬車',lx,ly,17,'#ffe9b0');bar(lx-48,ly+12,96,7,Math.max(0,c.hp/c.max),'#7dff9d');
- }else if(o.type==='nest')for(const a of o.actors){
-  const x=a.x,y=a.y*Y;
-  ellipse(x,y+10,74,18,'#00000055');
-  if(a.dead){ellipse(x,y,60,20,'#3a2c26');label(a.name+'・已摧毀',x,y-44,16,'#9a8a7a');continue}
-  ellipse(x,y-16,66,44,'#5a4030');ellipse(x,y-34,44,32,'#6e4f38');ellipse(x,y-26,20,15,'#170f14');
-  for(let j=0;j<7;j++){const ang=j/7*TAU;fill(x+Math.cos(ang)*52-3,y-30+Math.sin(ang)*20-16,6,26,'#d8c9a8')}
-  label(a.name,x,y-92,17,'#ffb03a');hpBar(a,96);
- }else if(o.type==='defend'){
+ }else if(o.type==='nest')for(const a of o.actors)drawBurrow(a);
+ else if(o.type==='defend'){
   const c=o.target,x=c.x,y=c.y*Y;
   ellipse(x,y,130,130*Y,'#65ffc033');ellipse(x,y,130,130*Y,'#65ffc0',4);
   label('村門防線',x,y-70,19,'#c9ffe2');hpBar(c,120);
@@ -3476,7 +3536,7 @@ function unit(q){
  const h=q.phase==='down'?size*.45:raised?size*1.24:size,z=elevation(q);
  const attacking=q.swing>0,step=attacking?Math.min(3,Math.floor(4*(1-q.swing/q.duration))):q.moving?(q.walk|0)%4:0;
  const lift=k===TOTEM||z||stagger||q.roll>0||k===HERO&&attacking?0:liftAt(q,B.time,k===HERO);
- const shadow=1-Math.min(.4,z*.003)-lift*.035;
+ const shadow=1-Math.min(.4,Math.max(0,z)*.003)-lift*.035;
  const span=size*shadow;
  C.drawImage(unitShadow,x-.45*span,y-.19*span,1.2*span,.5*span);
  if(q.phase==='smashwarn'){const u=clamp(1-q.time/.85,0,1);drawIndCircle(x,y,190,u)}
@@ -3737,19 +3797,7 @@ function drawLights(){
  drawGlow(lampGlow,x,y,radius,radius);
  drawGlow(lampCore,x,y-4,29,32);
  C.globalCompositeOperation='source-over';
- if(l.fire){
- const scale=l.camp?1.65:1;
- for(let j=0;j<5;j++){
-  const u=(B.time*(.62+j*.073)+j*.38+x*.013)%1;
-  const px=x+Math.sin(t*.39+j*4)*9+u*12,py=y-(12+u*48)*scale;
-  fill(px,py,3-u,4-u*2,u<.54?'#ffe794':'#ff9639aa')
- }
- for(let i=-2;i<=2;i++){
- const h=(16-4*Math.abs(i)+5*Math.sin(t+i*2))*scale;
- fill(x+i*4*scale-2,y-h,5*scale,h,'#ff7225');
- fill(x+i*4*scale-2,y-h*.6,4*scale,h*.6,'#ffef88')
- }
- }else fill(x-3,y-4,6,8,'#fff5b6')
+ // fire sprite = pixelfx campfire/brazier/torch in drawSceneVfx; here glow only
  }
  C.imageSmoothingEnabled=false
 }
@@ -4017,7 +4065,7 @@ function draw(){
  ellipse(q.x,q.y*Y,145,145*Y,'#f548171f');ellipse(q.x,q.y*Y,145,145*Y,'#ffdb4e55',2);
  drawSheet('scorch',q.x,q.y*Y,190,0,.32,false,.55);
  for(let i=0;i<7;i++){const u=i*2.4,fxp=q.x+Math.sin(u)*(i*17),fyp=(q.y+Math.cos(u)*(i*13))*Y;
-  drawSheet(i%2?'brightfire':'fire',fxp,fyp-34,150,Math.floor(B.time*14+i*9),.92,true)}
+  drawVfxP('campfire',fxp,fyp+16,i?150:190,(B.time*8+i*3.7)%12,.95,true)}
  }
  const carrier=B.carrier;
  if(carrier){
@@ -4064,7 +4112,7 @@ function draw(){
  drawHolyWall(false);
  for(const q of B.boulders)drawBoulder(q);
  for(const q of B.items)drawItem(q);
- unit(p);drawHolyWall(true);
+ drawNestFront();unit(p);drawHolyWall(true);
  if(carrier)label('▼ 油罐',carrier.x,carrier.y*Y-elevation(carrier)-88,18,'#ffcf64');
  C.restore();
  if(B.red>0||B.flash>0){C.globalAlpha=Math.max(B.red,B.flash);fill(0,0,vw,vh,B.red>0?'#f21319':'#fff9cf');C.globalAlpha=1}
